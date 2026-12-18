@@ -1,5 +1,65 @@
 # SWASTHYA SAATHI
 
+## Contents
+- [Quick start (5 minutes)](#quick-start-5-minutes)
+- [1. Project Overview](#1-project-overview)
+- [2. Problem Statement and Objectives](#2-problem-statement-and-objectives)
+- [3. System Architecture](#3-system-architecture)
+- [4. Team Contributions and Ownership](#4-team-contributions-and-ownership)
+- [5. AI Intelligence and RAG Architecture](#5-ai-intelligence-and-rag-architecture)
+- [6. Emergency Detection and Safety Design](#6-emergency-detection-and-safety-design)
+- [7. Protocol Retrieval, Citations and Refusal Logic](#7-protocol-retrieval-citations-and-refusal-logic)
+- [8. Backend and Data Engine](#8-backend-and-data-engine)
+- [9. Frontend and API Integration](#9-frontend-and-api-integration)
+- [10. Technology Stack](#10-technology-stack)
+- [11. Windows Installation and Setup](#11-windows-installation-and-setup)
+- [12. Model and Data Requirements](#12-model-and-data-requirements)
+- [13. Running the Complete Application](#13-running-the-complete-application)
+- [14. Rebuilding the RAG Index](#14-rebuilding-the-rag-index)
+- [15. Running Tests and Development Evaluation](#15-running-tests-and-development-evaluation)
+- [16. Generating and Validating Submission Files](#16-generating-and-validating-submission-files)
+- [17. Evaluation Results](#17-evaluation-results)
+- [18. Hardware Footprint and Offline Performance](#18-hardware-footprint-and-offline-performance)
+- [19. Limitations, Privacy & Known Issues](#19-limitations-privacy--known-issues)
+- [20. Future Improvements](#20-future-improvements)
+- [21. Android APK Build & Reproducibility (`FULL_CODE/frontend/android/`)](#21-android-apk-build--reproducibility-full_codefrontendandroid)
+- [22. MedShield V2 Field Operations & Release Readiness](#22-medshield-v2-field-operations--release-readiness)
+- [23. AI Usage, Pre-Built Code, Licences & Originality Declaration (Rule 12)](#23-ai-usage-pre-built-code-licences--originality-declaration-rule-12)
+- [How this repository follows the Participant Coding Guidelines](#how-this-repository-follows-the-participant-coding-guidelines)
+
+## Quick start (5 minutes)
+
+**Windows (PowerShell):**
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r FULL_CODE\requirements.txt
+# Place synthetic dataset & protocols/ into .\data\ (skipped tests still allow offline fresh-clone pytest)
+python FULL_CODE\pack\download_models.py --dir models
+Set-Location FULL_CODE
+python -m pytest -q
+python -m scripts.ask "3rd ANC kab hota hai?"
+python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+# In a second terminal from FULL_CODE\:
+python -m uvicorn api.data_app:app --host 127.0.0.1 --port 8001
+```
+
+**macOS / Linux (bash):**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r FULL_CODE/requirements.txt
+# Place synthetic dataset & protocols/ into ./data/ (skipped tests still allow offline fresh-clone pytest)
+python FULL_CODE/pack/download_models.py --dir models
+cd FULL_CODE
+python -m pytest -q
+python -m scripts.ask "3rd ANC kab hota hai?"
+python -m uvicorn api.main:app --host 127.0.0.1 --port 8000 &
+python -m uvicorn api.data_app:app --host 127.0.0.1 --port 8001
+```
+
 ---
 
 ## 1. Project Overview
@@ -597,3 +657,14 @@ Copy `FULL_CODE/.env.example` to `.env` for local runs. Never commit `.env`, rea
 
 ### Originality Declaration
 All MedShield / Swasthya Saathi application code, deterministic danger-sign rules, VIS prioritization engine, offline Android native AI/voice/OCR bridges, and UI were built specifically for **ZENITH '26 (HC-05)**. No application code was reused from past projects, other hackathons, or other teams.
+
+---
+
+## How this repository follows the Participant Coding Guidelines
+
+| Guideline | Concrete Evidence & Repository Paths |
+| --- | --- |
+| **Rule 1 — Readable, clean code** | Configured via [FULL_CODE/pyproject.toml](FULL_CODE/pyproject.toml) (`line-length = 120`, `E/F/W/B/I` rules, zero `ruff check .` or `ruff format --check .` issues); documented `E501` exceptions strictly for one-line protocol quotes/translations in `api/multilingual_sections.py` and `ai/danger_rules.py`; modular helpers in `FULL_CODE/data_engine/vis_parser.py` and `FULL_CODE/api/sync_store.py`. |
+| **Rule 2 — Organised for change** | Clear separation of layers: `FULL_CODE/ai/` (safety & RAG), `FULL_CODE/data_engine/` (VIS cleaning & scheduling), `FULL_CODE/api/` (FastAPI services + extracted SQLite schema in `FULL_CODE/api/sync_schema.sql`), `FULL_CODE/gateway/`, `FULL_CODE/frontend/`, `FULL_CODE/pack/`, `FULL_CODE/scripts/`, `FULL_CODE/tests/`, and indexed `FULL_CODE/docs/README.md` (`docs/reports/`, `docs/ai_usage/`). |
+| **Rules 3–4 — Secrets, user data & input/CORS hardening** | `.gitignore` blocks `.env`, `data/`, `models/`, `*.sqlite*`, and weights; [FULL_CODE/.env.example](FULL_CODE/.env.example) provides empty/dummy defaults only (`MEDSHIELD_HOSPITAL_PHONE` defaults empty); `ALLOWED_ORIGINS` enforces explicit non-wildcard CORS allow-lists in `api/main.py` and `api/data_app.py`; `AskIn` validates `question` (2–1000 chars) and `member_id` (<= 64 chars); parameterized `?` SQLite queries in `api/sync_store.py`; `FORBIDDEN_CREDENTIAL_KEYS` payload rejection tested in `FULL_CODE/tests/test_security_inputs.py`. |
+| **Rule 12 — Documentation & originality** | Complete setup, Quick start, architecture, dev/test metrics, footprint tables, [FULL_CODE/docs/README.md](FULL_CODE/docs/README.md), and Section 23 AI coding assistants, model/library licences table, preserved starter pack in `FULL_CODE/pack/`, and originality declaration. |
