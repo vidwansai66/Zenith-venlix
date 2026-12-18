@@ -6,7 +6,6 @@ import json
 import shutil
 import subprocess
 import sys
-
 from pathlib import Path
 
 import pandas as pd
@@ -15,7 +14,6 @@ import pytest
 from config import (
     DATA_DIR,
     EVALUATE_PATH,
-    ROOT,
     SAMPLE_SUBMISSION_DIR,
     VIS_PROTOCOL_PATH,
 )
@@ -80,9 +78,7 @@ def test_real_dataset_edge_cases_coverage():
     assert (items_per_hh > 1).sum() > 0
 
     # High-risk members with overdue/due_today items must never receive priority 2 on those items
-    hr_due_or_over = dbg[
-        dbg["is_high_risk"] & dbg["status"].isin(["overdue", "due_today"])
-    ]
+    hr_due_or_over = dbg[dbg["is_high_risk"] & dbg["status"].isin(["overdue", "due_today"])]
     assert len(hr_due_or_over) > 0
     assert set(hr_due_or_over["priority"]) == {1}
 
@@ -98,9 +94,7 @@ def test_submission_csv_format_validator_and_negative_cases(tmp_path):
     good_csv = tmp_path / "H5_visit_list.csv"
     write_visit_csv(res.submission_df, good_csv)
 
-    chk = validate_visit_csv_format(
-        good_csv, res.spec, valid_member_ids=set(res.enriched_register["member_id"])
-    )
+    chk = validate_visit_csv_format(good_csv, res.spec, valid_member_ids=set(res.enriched_register["member_id"]))
     assert chk["is_valid"] is True
     assert chk["row_count"] == 346
     assert chk["columns"] == ["member_id", "due_item", "priority"]
@@ -113,9 +107,7 @@ def test_submission_csv_format_validator_and_negative_cases(tmp_path):
 
     # Extra column
     extra_col = tmp_path / "H5_visit_list.csv"
-    res.debug_df[["member_id", "due_item", "priority", "status"]].to_csv(
-        extra_col, index=False, encoding="utf-8"
-    )
+    res.debug_df[["member_id", "due_item", "priority", "status"]].to_csv(extra_col, index=False, encoding="utf-8")
     assert validate_visit_csv_format(extra_col, res.spec)["is_valid"] is False
 
     # Bad priority and duplicate pair
@@ -134,9 +126,7 @@ def test_submission_csv_format_validator_and_negative_cases(tmp_path):
         ]
     )
     bad_df.to_csv(extra_col, index=False, encoding="utf-8")
-    bad_chk = validate_visit_csv_format(
-        extra_col, res.spec, valid_member_ids=set(res.enriched_register["member_id"])
-    )
+    bad_chk = validate_visit_csv_format(extra_col, res.spec, valid_member_ids=set(res.enriched_register["member_id"]))
     assert bad_chk["is_valid"] is False
     assert any("Invalid priority" in e for e in bad_chk["errors"])
     assert any("duplicate" in e.lower() for e in bad_chk["errors"])

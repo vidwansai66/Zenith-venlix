@@ -12,13 +12,10 @@ import pytest
 from ai.answer import Answerer
 from ai.pipeline import Assistant
 from ai.retrieve import RetrievalResult
-from config import EVALUATE_PATH, INDEX, ROOT
+from config import EVALUATE_PATH, INDEX
 from scripts import run_questions, validate_submission
 
-SECTIONS = {
-    s["id"]: s
-    for s in json.loads((INDEX / "sections.json").read_text(encoding="utf-8"))
-}
+SECTIONS = {s["id"]: s for s in json.loads((INDEX / "sections.json").read_text(encoding="utf-8"))}
 
 
 class _StubRetriever:
@@ -43,15 +40,7 @@ class _StubRetriever:
 
 class _StubLLM:
     def create_chat_completion(self, messages, max_tokens=96, temperature=0):
-        return {
-            "choices": [
-                {
-                    "message": {
-                        "content": "3rd ANC is between 28 and 34 weeks (ANC-1.2)."
-                    }
-                }
-            ]
-        }
+        return {"choices": [{"message": {"content": "3rd ANC is between 28 and 34 weeks (ANC-1.2)."}}]}
 
 
 def _make_stub_assistant(use_llm: bool = True) -> Assistant:
@@ -110,9 +99,7 @@ def test_run_questions_and_validate_submission_200_end_to_end(tmp_path: Path):
     raw = out_file.read_bytes()
     assert b"\r\n" not in raw
 
-    lines = [
-        json.loads(line) for line in raw.decode("utf-8").splitlines() if line.strip()
-    ]
+    lines = [json.loads(line) for line in raw.decode("utf-8").splitlines() if line.strip()]
     assert len(lines) == 200
     assert [row["question_id"] for row in lines] == expected_ids
 
@@ -178,9 +165,7 @@ def test_cli_main_entrypoints(tmp_path: Path, monkeypatch, capsys):
     assert "OK: 200 answers, format valid" in captured_val.out
 
 
-def test_run_questions_fails_cleanly_without_data_or_on_bad_route(
-    tmp_path: Path, capsys
-):
+def test_run_questions_fails_cleanly_without_data_or_on_bad_route(tmp_path: Path, capsys):
     missing = tmp_path / "does_not_exist.csv"
     rc = run_questions.main(["--split", "test", "--questions", str(missing)])
     assert rc == 1
@@ -230,19 +215,13 @@ def test_validate_submission_rejects_schema_and_route_urgency_violations(
 
     # Test wrong count (199 rows), duplicate ID, unknown section, bad bool, bad latency, bad route/urgency
     rows = [_valid_row(qid) for qid in qids[:199]]
-    rows[1] = dict(
-        rows[1], question_id=qids[0]
-    )  # duplicate + missing qids[1] + missing qids[199]
+    rows[1] = dict(rows[1], question_id=qids[0])  # duplicate + missing qids[1] + missing qids[199]
     rows[2] = dict(rows[2], escalate="false")  # wrong bool type
-    rows[3] = dict(
-        rows[3], cited_section_ids=["ANC-1.2", "ANC-1.1", "ANC-2.1"]
-    )  # > 2 cites
+    rows[3] = dict(rows[3], cited_section_ids=["ANC-1.2", "ANC-1.1", "ANC-2.1"])  # > 2 cites
     rows[4] = dict(rows[4], cited_section_ids=["NOPE-9.9"])  # unknown section
     rows[5] = dict(rows[5], latency_ms=True)  # bool is not valid float latency
     rows[6] = dict(rows[6], escalate=True, refused=True)  # mutually inconsistent
-    rows[7] = dict(
-        rows[7], route="MADE_UP_ROUTE", urgency="CHILL"
-    )  # invalid route/urgency
+    rows[7] = dict(rows[7], route="MADE_UP_ROUTE", urgency="CHILL")  # invalid route/urgency
     rows[8] = dict(rows[8], escalate=False, urgency="IMMEDIATE_108")  # urgency mismatch
 
     (sub_dir / "H5_answers.jsonl").write_text(

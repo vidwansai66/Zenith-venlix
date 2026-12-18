@@ -109,13 +109,7 @@ def extractive(question: str, sections: list[Any], max_chars: int = 355) -> str:
             # Lexical overlap + precision density boost (favors concise specific protocol rules over
             # long boilerplate paragraphs on tie) + title overlap + tiny numeric tie-breaker - rank penalty.
             prec = ov / max(1, len(st))
-            score = (
-                ov
-                + 1.0 * prec
-                + 0.25 * title_overlap
-                + (0.10 if NUM.search(sent) else 0.0)
-                - 0.85 * rank
-            )
+            score = ov + 1.0 * prec + 0.25 * title_overlap + (0.10 if NUM.search(sent) else 0.0) - 0.85 * rank
             cands.append((score, rank, j, sent))
 
     # Select top-scoring sentences greedily within budget first so high-relevance items
@@ -126,9 +120,7 @@ def extractive(question: str, sections: list[Any], max_chars: int = 355) -> str:
     for item in ranked:
         sent = item[3]
         add_len = len(sent) + (1 if chosen_entries else 0)
-        if not chosen_entries or (
-            len(chosen_entries) < 4 and used_len + add_len <= max_chars
-        ):
+        if not chosen_entries or (len(chosen_entries) < 4 and used_len + add_len <= max_chars):
             chosen_entries.append(item)
             used_len += add_len
             if len(chosen_entries) >= 4:
@@ -198,9 +190,7 @@ class Answerer:
         if not self.llm:
             return ""
         secs = [_sec_dict(s) for s in sections[:2]]
-        context = "\n\n".join(
-            f"[{s['id']}] {s['title']}\n{s['text'][:900]}" for s in secs
-        )
+        context = "\n\n".join(f"[{s['id']}] {s['title']}\n{s['text'][:900]}" for s in secs)
         out = self.llm.create_chat_completion(
             messages=[
                 {"role": "system", "content": SYSTEM},
@@ -280,10 +270,7 @@ class Answerer:
             q_toks = set(_bm_tokens(expand(question)))
             s_toks = set(
                 _bm_tokens(
-                    " ".join(
-                        f"{s['title']} {table_to_sentences(s['text'])} {s.get('local_terms', '')}"
-                        for s in secs
-                    )
+                    " ".join(f"{s['title']} {table_to_sentences(s['text'])} {s.get('local_terms', '')}" for s in secs)
                 )
             )
             if not (q_toks & s_toks):
@@ -307,9 +294,7 @@ class Answerer:
             # Keep base protocol sentence + numbers intact within 400 chars;
             # append extra only if it fits cleanly without slicing mid-number.
             if len(combined) <= MAX_ANSWER_CHARS:
-                return AnswerOutput(
-                    text=combined, source_ids=cite, used_llm=True, grounded_ok=True
-                )
+                return AnswerOutput(text=combined, source_ids=cite, used_llm=True, grounded_ok=True)
             # If extra is concise and grounded itself while core starts, prefer core + cite
             return AnswerOutput(
                 text=base_text[:MAX_ANSWER_CHARS],

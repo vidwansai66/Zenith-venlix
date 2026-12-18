@@ -118,11 +118,7 @@ ESC_VOICE_LABELS: Dict[str, str] = {
 def _clean_text(value: Optional[str], max_len: int = 80) -> str:
     if not value:
         return ""
-    return (
-        re.sub(r"\s+", " ", value.replace("\r", " ").replace("\n", " "))
-        .strip()[:max_len]
-        .strip()
-    )
+    return re.sub(r"\s+", " ", value.replace("\r", " ").replace("\n", " ")).strip()[:max_len].strip()
 
 
 def _normalize_phone(raw: Optional[str]) -> str:
@@ -226,11 +222,7 @@ def build_emergency_voice_script(inp: VoiceScriptInput) -> Dict[str, Any]:
         age_part = f", వయసు {age}" if age else ""
         village_part = f", గ్రామం {village}" if village else ""
         details_part = f" ధృవీకరించిన వివరాలు: {details}." if details else ""
-        asha_part = (
-            f" ఆశా సంప్రదింపు: {asha_contact or asha_id}."
-            if (asha_contact or asha_id)
-            else ""
-        )
+        asha_part = f" ఆశా సంప్రదింపు: {asha_contact or asha_id}." if (asha_contact or asha_id) else ""
         script = (
             f"మెడ్ షీల్డ్ నుండి అత్యవసర హెచ్చరిక. {patient_part}{age_part}{village_part}. "
             f"గుర్తించిన ప్రమాద లక్షణం: {danger}.{details_part} "
@@ -242,11 +234,7 @@ def build_emergency_voice_script(inp: VoiceScriptInput) -> Dict[str, Any]:
         age_part = f", age {age}" if age else ""
         village_part = f", village {village}" if village else ""
         details_part = f" Verified readings: {details}." if details else ""
-        asha_part = (
-            f" ASHA contact: {asha_contact or asha_id}."
-            if (asha_contact or asha_id)
-            else ""
-        )
+        asha_part = f" ASHA contact: {asha_contact or asha_id}." if (asha_contact or asha_id) else ""
         script = (
             f"MedShield nundi emergency alert. {patient_part}{age_part}{village_part}. "
             f"Gurtinchina danger sign: {danger}.{details_part} "
@@ -258,11 +246,7 @@ def build_emergency_voice_script(inp: VoiceScriptInput) -> Dict[str, Any]:
         age_part = f", उम्र {age}" if age else ""
         village_part = f", ग्राम {village}" if village else ""
         details_part = f" प्रमाणित विवरण: {details}।" if details else ""
-        asha_part = (
-            f" आशा संपर्क: {asha_contact or asha_id}।"
-            if (asha_contact or asha_id)
-            else ""
-        )
+        asha_part = f" आशा संपर्क: {asha_contact or asha_id}।" if (asha_contact or asha_id) else ""
         script = (
             f"मेडशील्ड से आपातकालीन सूचना। {patient_part}{age_part}{village_part}। "
             f"पाया गया खतरे का लक्षण: {danger}।{details_part} "
@@ -274,11 +258,7 @@ def build_emergency_voice_script(inp: VoiceScriptInput) -> Dict[str, Any]:
         age_part = f", umr {age}" if age else ""
         village_part = f", gaon {village}" if village else ""
         details_part = f" Verified readings: {details}." if details else ""
-        asha_part = (
-            f" ASHA contact: {asha_contact or asha_id}."
-            if (asha_contact or asha_id)
-            else ""
-        )
+        asha_part = f" ASHA contact: {asha_contact or asha_id}." if (asha_contact or asha_id) else ""
         script = (
             f"MedShield se emergency alert. {patient_part}{age_part}{village_part}. "
             f"Paya gaya khatre ka lakshan: {danger}.{details_part} "
@@ -290,11 +270,7 @@ def build_emergency_voice_script(inp: VoiceScriptInput) -> Dict[str, Any]:
         age_part = f", वय {age}" if age else ""
         village_part = f", गाव {village}" if village else ""
         details_part = f" प्रमाणित तपशील: {details}." if details else ""
-        asha_part = (
-            f" आशा संपर्क: {asha_contact or asha_id}."
-            if (asha_contact or asha_id)
-            else ""
-        )
+        asha_part = f" आशा संपर्क: {asha_contact or asha_id}." if (asha_contact or asha_id) else ""
         script = (
             f"मेडशील्ड कडून आपत्कालीन सूचना. {patient_part}{age_part}{village_part}. "
             f"आढळलेले धोक्याचे लक्षण: {danger}.{details_part} "
@@ -306,11 +282,7 @@ def build_emergency_voice_script(inp: VoiceScriptInput) -> Dict[str, Any]:
         age_part = f", বয়স {age}" if age else ""
         village_part = f", গ্রাম {village}" if village else ""
         details_part = f" যাচাইকৃত তথ্য: {details}।" if details else ""
-        asha_part = (
-            f" আশা যোগাযোগ: {asha_contact or asha_id}।"
-            if (asha_contact or asha_id)
-            else ""
-        )
+        asha_part = f" আশা যোগাযোগ: {asha_contact or asha_id}।" if (asha_contact or asha_id) else ""
         script = (
             f"মেডশিল্ড থেকে জরুরি সতর্কতা। {patient_part}{age_part}{village_part}। "
             f"শনাক্ত বিপদচিহ্ন: {danger}।{details_part} "
@@ -318,19 +290,11 @@ def build_emergency_voice_script(inp: VoiceScriptInput) -> Dict[str, Any]:
             f"এটি আশা কর্মীর পক্ষ থেকে স্বয়ংক্রিয় জরুরি বার্তা।"
         )
     else:
-        patient_part = (
-            f"Patient {name}"
-            if name
-            else (f"Patient ID {member_id}" if member_id else "Patient")
-        )
+        patient_part = f"Patient {name}" if name else (f"Patient ID {member_id}" if member_id else "Patient")
         age_part = f", aged {age}" if age else ""
         village_part = f", from {village}" if village else ""
         details_part = f" {details}." if details else ""
-        asha_part = (
-            f" ASHA callback: {asha_contact or asha_id}."
-            if (asha_contact or asha_id)
-            else ""
-        )
+        asha_part = f" ASHA callback: {asha_contact or asha_id}." if (asha_contact or asha_id) else ""
         script = (
             f"Emergency alert from MedShield. {patient_part}{age_part}{village_part}. "
             f"The identified danger sign is {danger}.{details_part} "
@@ -365,12 +329,8 @@ class CallRecord:
     village_slug: Optional[str] = None
     audio_url: Optional[str] = None
     is_simulation: bool = False
-    created_at: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
-    )
-    updated_at: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
-    )
+    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    updated_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     events: List[str] = field(default_factory=list)
 
     def transition(self, next_status: str, note: Optional[str] = None) -> None:
@@ -390,8 +350,7 @@ class CallRecord:
             "request_id": self.request_id,
             "destination": self.destination,
             "is_sample_number": bool(
-                get_configured_hospital_phone()
-                and self.destination == get_configured_hospital_phone()
+                get_configured_hospital_phone() and self.destination == get_configured_hospital_phone()
             ),
             "provider": self.provider,
             "language": self.language,
@@ -421,9 +380,7 @@ class TelephonyProvider(ABC):
     def missing_config_keys(self) -> List[str]: ...
 
     @abstractmethod
-    def start_outbound_call(
-        self, record: CallRecord, manager: "EmergencyVoiceCallManager"
-    ) -> CallRecord: ...
+    def start_outbound_call(self, record: CallRecord, manager: "EmergencyVoiceCallManager") -> CallRecord: ...
 
 
 class UnconfiguredTelephonyProvider(TelephonyProvider):
@@ -439,9 +396,7 @@ class UnconfiguredTelephonyProvider(TelephonyProvider):
             "MEDSHIELD_PUBLIC_BASE_URL (HTTPS webhook base for TwiML Say + Hangup)",
         ]
 
-    def start_outbound_call(
-        self, record: CallRecord, manager: "EmergencyVoiceCallManager"
-    ) -> CallRecord:
+    def start_outbound_call(self, record: CallRecord, manager: "EmergencyVoiceCallManager") -> CallRecord:
         record.transition(
             "provider_unconfigured",
             "No telephony gateway credentials are configured on the backend. "
@@ -466,9 +421,7 @@ class MockTelephonyProvider(TelephonyProvider):
     def missing_config_keys(self) -> List[str]:
         return []
 
-    def start_outbound_call(
-        self, record: CallRecord, _manager: "EmergencyVoiceCallManager"
-    ) -> CallRecord:
+    def start_outbound_call(self, record: CallRecord, _manager: "EmergencyVoiceCallManager") -> CallRecord:
         self.calls_started += 1
         record.is_simulation = True
         record.provider_call_sid = f"MOCK-{uuid.uuid4().hex[:10]}"
@@ -481,9 +434,7 @@ class MockTelephonyProvider(TelephonyProvider):
             "network_failure",
             "provider_failure",
         }:
-            record.transition(
-                self.outcome, f"Simulated telephony outcome: {self.outcome}"
-            )
+            record.transition(self.outcome, f"Simulated telephony outcome: {self.outcome}")
             return record
 
         if self.interactive:
@@ -506,17 +457,10 @@ class TwilioTelephonyProvider(TelephonyProvider):
         self.account_sid = os.getenv("TWILIO_ACCOUNT_SID", "").strip()
         self.auth_token = os.getenv("TWILIO_AUTH_TOKEN", "").strip()
         self.from_number = os.getenv("TWILIO_FROM_NUMBER", "").strip()
-        self.public_base_url = (
-            os.getenv("MEDSHIELD_PUBLIC_BASE_URL", "").strip().rstrip("/")
-        )
+        self.public_base_url = os.getenv("MEDSHIELD_PUBLIC_BASE_URL", "").strip().rstrip("/")
 
     def is_configured(self) -> bool:
-        return bool(
-            self.account_sid
-            and self.auth_token
-            and self.from_number
-            and self.public_base_url
-        )
+        return bool(self.account_sid and self.auth_token and self.from_number and self.public_base_url)
 
     def missing_config_keys(self) -> List[str]:
         missing: List[str] = []
@@ -541,14 +485,11 @@ class TwilioTelephonyProvider(TelephonyProvider):
             "</Response>"
         )
 
-    def start_outbound_call(
-        self, record: CallRecord, _manager: "EmergencyVoiceCallManager"
-    ) -> CallRecord:
+    def start_outbound_call(self, record: CallRecord, _manager: "EmergencyVoiceCallManager") -> CallRecord:
         if not self.is_configured():
             record.transition(
                 "provider_unconfigured",
-                "Missing Twilio configuration: "
-                + ", ".join(self.missing_config_keys()),
+                "Missing Twilio configuration: " + ", ".join(self.missing_config_keys()),
             )
             return record
 
@@ -558,15 +499,9 @@ class TwilioTelephonyProvider(TelephonyProvider):
         import urllib.parse
         import urllib.request
 
-        to_e164 = (
-            record.destination
-            if record.destination.startswith("+")
-            else f"+91{record.destination}"
-        )
+        to_e164 = record.destination if record.destination.startswith("+") else f"+91{record.destination}"
         twiml_url = f"{self.public_base_url}/v1/emergency-call/{record.call_id}/twiml"
-        status_url = (
-            f"{self.public_base_url}/v1/emergency-call/{record.call_id}/webhook/status"
-        )
+        status_url = f"{self.public_base_url}/v1/emergency-call/{record.call_id}/webhook/status"
 
         form = urllib.parse.urlencode(
             {
@@ -579,9 +514,7 @@ class TwilioTelephonyProvider(TelephonyProvider):
             }
         ).encode("utf-8")
 
-        token = base64.b64encode(
-            f"{self.account_sid}:{self.auth_token}".encode("utf-8")
-        ).decode("ascii")
+        token = base64.b64encode(f"{self.account_sid}:{self.auth_token}".encode("utf-8")).decode("ascii")
         req = urllib.request.Request(
             f"https://api.twilio.com/2010-04-01/Accounts/{self.account_sid}/Calls.json",
             data=form,
@@ -658,9 +591,7 @@ class EmergencyVoiceCallManager:
         destination: str = "",
     ) -> Dict[str, Any]:
         if not user_initiated:
-            raise ValueError(
-                "Automated calls must be explicitly initiated by user tap (user_initiated=True)."
-            )
+            raise ValueError("Automated calls must be explicitly initiated by user tap (user_initiated=True).")
 
         clean_req_id = (request_id or "").strip()
         if not clean_req_id:
@@ -668,14 +599,10 @@ class EmergencyVoiceCallManager:
 
         clean_dest = _normalize_phone(destination) or get_configured_hospital_phone()
         if not clean_dest:
-            raise ValueError(
-                "Set the hospital number in Settings (MEDSHIELD_HOSPITAL_PHONE is empty)."
-            )
+            raise ValueError("Set the hospital number in Settings (MEDSHIELD_HOSPITAL_PHONE is empty).")
         built = build_emergency_voice_script(script_input)
         if not built["supported"]:
-            raise ValueError(
-                built["unsupported_reason"] or "Unsupported voice language."
-            )
+            raise ValueError(built["unsupported_reason"] or "Unsupported voice language.")
 
         with self._lock:
             existing_call_id = self._calls_by_request_id.get(clean_req_id)
@@ -686,10 +613,7 @@ class EmergencyVoiceCallManager:
                 return out
 
             for existing in self._calls_by_id.values():
-                if (
-                    existing.destination == clean_dest
-                    and existing.status in ACTIVE_STATES
-                ):
+                if existing.destination == clean_dest and existing.status in ACTIVE_STATES:
                     out = existing.to_public_dict()
                     out["duplicate_prevented"] = True
                     return out
@@ -705,13 +629,9 @@ class EmergencyVoiceCallManager:
                 language=built["language"],
                 tts_locale=built["tts_locale"],
                 voice_script=built["script"],
-                village=VILLAGE_SLUGS.get(v_slug, script_input.village)
-                if v_slug
-                else script_input.village,
+                village=VILLAGE_SLUGS.get(v_slug, script_input.village) if v_slug else script_input.village,
                 village_slug=v_slug,
-                audio_url=f"/v1/emergency-call/audio/{v_slug}.wav"
-                if wav_path
-                else None,
+                audio_url=f"/v1/emergency-call/audio/{v_slug}.wav" if wav_path else None,
                 is_simulation=(self._provider.name == "mock"),
             )
             record.events.append(f"{record.created_at}:initiated")
@@ -739,9 +659,7 @@ class EmergencyVoiceCallManager:
             if not record:
                 return None
             if record.status != "ringing":
-                raise ValueError(
-                    f"Cannot answer call in state '{record.status}'; expected 'ringing'."
-                )
+                raise ValueError(f"Cannot answer call in state '{record.status}'; expected 'ringing'.")
             record.transition("answered")
             record.transition("playing_message")
             return record
@@ -752,9 +670,7 @@ class EmergencyVoiceCallManager:
             if not record:
                 return None
             if record.status not in {"answered", "playing_message"}:
-                raise ValueError(
-                    f"Cannot complete playback in state '{record.status}'; call must be answered first."
-                )
+                raise ValueError(f"Cannot complete playback in state '{record.status}'; call must be answered first.")
             record.transition("playback_completed")
             record.transition("disconnected")
             return record
@@ -776,14 +692,10 @@ class EmergencyVoiceCallManager:
                 "provider_failure",
             }
             next_state = outcome if outcome in allowed else "rejected"
-            record.transition(
-                next_state, reason or f"Simulated receiver outcome: {next_state}"
-            )
+            record.transition(next_state, reason or f"Simulated receiver outcome: {next_state}")
             return record
 
-    def handle_provider_status_callback(
-        self, call_id: str, provider_status: str
-    ) -> Optional[CallRecord]:
+    def handle_provider_status_callback(self, call_id: str, provider_status: str) -> Optional[CallRecord]:
         with self._lock:
             record = self._calls_by_id.get(call_id)
             if not record:
@@ -807,7 +719,5 @@ class EmergencyVoiceCallManager:
             elif norm in {"canceled", "rejected"}:
                 record.transition("rejected", "Call was rejected or canceled.")
             elif norm == "failed":
-                record.transition(
-                    "provider_failure", "Telephony provider failed to complete call."
-                )
+                record.transition("provider_failure", "Telephony provider failed to complete call.")
             return record

@@ -5,6 +5,7 @@ Usage (from FULL_CODE/):
 """
 
 import sys
+
 from ai.pipeline import Assistant
 
 
@@ -18,9 +19,7 @@ def main() -> int:
     bot = Assistant(use_llm=use_llm)
     for q in questions:
         r = bot.ask(q)
-        print(
-            f"[{r['category']} | urgency={r['urgency']}] cite={r['source_ids']} {r['latency_ms']} ms"
-        )
+        print(f"[{r['category']} | urgency={r['urgency']}] cite={r['source_ids']} {r['latency_ms']} ms")
         print(f"  {r['answer']}\n")
     return 0
 

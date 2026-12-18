@@ -1,4 +1,4 @@
-"""Python tests for MedShield V2 Phase 1: Explainable Prioritization, Data-Quality Flags, Follow-up Tasks & Timelines."""
+"""Python tests for MedShield V2 Phase 1: Explainable Prioritization, Data-Quality Flags & Timelines."""
 
 from __future__ import annotations
 
@@ -28,9 +28,7 @@ def _require_visit_data() -> None:
     )
     missing = [str(p) for p in required if not p.is_file()]
     if missing:
-        pytest.skip(
-            f"Requires local data/ files not tracked in git: {', '.join(missing)}"
-        )
+        pytest.skip(f"Requires local data/ files not tracked in git: {', '.join(missing)}")
 
 
 def _pick_asha_fixture():
@@ -97,16 +95,10 @@ def test_python_explanations_and_data_quality_flags_preserve_v1_contract():
             }
         ]
     )
-    anomaly_df["anc_visit_date_list"] = anomaly_df["anc_visit_dates"].map(
-        parse_semicolon_list
-    )
-    anomaly_df["hbnc_visit_list"] = anomaly_df["hbnc_visits_done"].map(
-        parse_semicolon_list
-    )
+    anomaly_df["anc_visit_date_list"] = anomaly_df["anc_visit_dates"].map(parse_semicolon_list)
+    anomaly_df["hbnc_visit_list"] = anomaly_df["hbnc_visits_done"].map(parse_semicolon_list)
     anomaly_df["td_dose_entries"] = anomaly_df["td_doses"].map(parse_dated_code_list)
-    anomaly_df["child_vaccine_entries"] = anomaly_df["child_vaccines"].map(
-        parse_dated_code_list
-    )
+    anomaly_df["child_vaccine_entries"] = anomaly_df["child_vaccines"].map(parse_dated_code_list)
     cleaned_df, audit = clean_register(anomaly_df)
     row = cleaned_df.iloc[0]
     ev_dicts = [
@@ -134,16 +126,12 @@ def test_python_explanations_and_data_quality_flags_preserve_v1_contract():
 
 def test_v2_sync_followup_tasks_care_events_and_timelines(tmp_path, monkeypatch):
     svc, (a1, a1_name, v1), a2 = _pick_asha_fixture()
-    store = ServerSyncStore(
-        db_path=tmp_path / "sync_v2.sqlite", secret="test-v2-secret"
-    )
+    store = ServerSyncStore(db_path=tmp_path / "sync_v2.sqlite", secret="test-v2-secret")
     monkeypatch.setattr(visit_routes, "get_service", lambda: svc)
     monkeypatch.setattr(visit_routes, "get_sync_store", lambda: store)
 
     client = TestClient(create_app())
-    tok = client.post(
-        "/v1/data/sync/token", json={"asha_id": a1, "asha_name": a1_name}
-    ).json()["access_token"]
+    tok = client.post("/v1/data/sync/token", json={"asha_id": a1, "asha_name": a1_name}).json()["access_token"]
     headers = {"Authorization": f"Bearer {tok}"}
 
     # 1. API followup-task create -> reschedule -> complete -> reject invalid transition
@@ -172,9 +160,7 @@ def test_v2_sync_followup_tasks_care_events_and_timelines(tmp_path, monkeypatch)
     assert resched_res.json()["status"] == "RESCHEDULED"
     assert resched_res.json()["version"] == 2
 
-    comp_res = client.post(
-        f"/v1/data/followup-tasks/{task_id}/complete", headers=headers
-    )
+    comp_res = client.post(f"/v1/data/followup-tasks/{task_id}/complete", headers=headers)
     assert comp_res.status_code == 200
     assert comp_res.json()["status"] == "COMPLETED"
     assert comp_res.json()["version"] == 3
@@ -279,9 +265,7 @@ def test_v2_sync_followup_tasks_care_events_and_timelines(tmp_path, monkeypatch)
     assert conflict_res.json()["conflict_count"] == 1
 
     # 3. Timeline endpoints
-    hh_tl = client.get(
-        f"/v1/data/households/{v1['household_id']}/timeline", headers=headers
-    )
+    hh_tl = client.get(f"/v1/data/households/{v1['household_id']}/timeline", headers=headers)
     assert hh_tl.status_code == 200
     assert hh_tl.json()["total"] >= 3
     mem_tl = client.get(f"/v1/data/members/{v1['member_id']}/timeline", headers=headers)

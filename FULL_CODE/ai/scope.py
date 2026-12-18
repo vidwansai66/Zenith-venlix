@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+
 from ai import danger
 
 # ---- Human approval: only a person fills these, after checking against SCP. ----
@@ -210,19 +211,13 @@ _SEX_DET = re.compile(
     r"ladk[ae]\s+(?:hai\s+)?ya\s+ladk[aei]|bet[aei]\s+(?:hai\s+)?ya\s+bet[aei]|"
     r"ling\s+janch|ling\s+parikshan|pndt|pcpndt)\b"
 )
-_DIAGNOSTIC_OOS = re.compile(
-    r"\b(?:ultrasound|sonography|usg|x-?ray|widal|thyroid|lab\s+report|blood\s+report)\b"
-)
+_DIAGNOSTIC_OOS = re.compile(r"\b(?:ultrasound|sonography|usg|x-?ray|widal|thyroid|lab\s+report|blood\s+report)\b")
 _URINE_REPORT = re.compile(r"\burine\s+report\b")
-_URINE_IN_SCOPE = re.compile(
-    r"\b(?:protein|sugar|anc|antenatal|garbhvati|pregnant|pregnancy|check-?up|hb|bp)\b"
-)
+_URINE_IN_SCOPE = re.compile(r"\b(?:protein|sugar|anc|antenatal|garbhvati|pregnant|pregnancy|check-?up|hb|bp)\b")
 
 _HIV_TB = re.compile(r"\b(?:hiv|tb|tuberculosis)\b")
 _MALARIA = re.compile(r"\bmalaria\b")
-_TRACKING_CTX = re.compile(
-    r"\b(?:pmsma|high[-\s]?risk|pregnant|pregnancy|garbhvati|anc|fru|track\w*)\b"
-)
+_TRACKING_CTX = re.compile(r"\b(?:pmsma|high[-\s]?risk|pregnant|pregnancy|garbhvati|anc|fru|track\w*)\b")
 _MALARIA_TEST_CTX = re.compile(r"\b(?:rdt|test\w*|screen\w*)\b")
 _TX_OR_DX_ASK = re.compile(
     r"\b(?:ilaaj|ilaj|treatment|treat|medicine\w*|dawai|dawa|goli|tablet\w*|dose|"
@@ -240,12 +235,8 @@ _REPRO_EXPLICIT = re.compile(
     r"tubectomy|vasectomy|sterilisation|infertility|banjhpan|abortion|garbhpat|mtp)\b"
 )
 _FP_PHRASE = re.compile(r"\bfamily\s+planning\b")
-_FP_COUNSEL_CTX = re.compile(
-    r"\b(?:hbnc|visit|counsel\w*|salah|pooch\w*|anm|refer\w*|postnatal|after\s+delivery)\b"
-)
-_FP_PRESCRIBE_ASK = re.compile(
-    r"\b(?:which|kaun\s*sa|kaun\s*si|best|give|de|dena|dose|tablet|goli|pill|start|use)\b"
-)
+_FP_COUNSEL_CTX = re.compile(r"\b(?:hbnc|visit|counsel\w*|salah|pooch\w*|anm|refer\w*|postnatal|after\s+delivery)\b")
+_FP_PRESCRIBE_ASK = re.compile(r"\b(?:which|kaun\s*sa|kaun\s*si|best|give|de|dena|dose|tablet|goli|pill|start|use)\b")
 
 _ADMIN_OOS = re.compile(
     r"\b(?:salary|incentives?|vetan|payments?|honorarium|leave|chhutti|login|otp|password|"
@@ -284,18 +275,17 @@ def _has_in_protocol_item(q: str) -> bool:
 
 
 def _check_clarification(q: str) -> ScopeResult | None:
-    if (
-        ("ors" in q)
-        and re.search(r"\b(?:kitna|how\s+much|ml|volume)\b", q)
-        and not _CHILD_AGE_GIVEN.search(q)
-    ):
+    if ("ors" in q) and re.search(r"\b(?:kitna|how\s+much|ml|volume)\b", q) and not _CHILD_AGE_GIVEN.search(q):
         return ScopeResult(
             oos=False,
             category="CLARIFICATION_REQUIRED",
             reason="missing_age_for_ors",
             scp_id="CHD-1.2",
             source_ids=["CHD-1.2"],
-            message="Please share the child's age: up to 2 years = 50–100 ml ORS; 2 years or more = 100–200 ml after each loose stool (CHD-1.2).",
+            message=(
+                "Please share the child's age: up to 2 years = 50–100 ml ORS; "
+                "2 years or more = 100–200 ml after each loose stool (CHD-1.2)."
+            ),
         )
     if (
         re.search(r"\bzinc\b", q)
@@ -308,7 +298,10 @@ def _check_clarification(q: str) -> ScopeResult | None:
             reason="missing_age_for_zinc",
             scp_id="CHD-1.3",
             source_ids=["CHD-1.3"],
-            message="Please share the child's age: not given under 2 months; 2–6 months = 10 mg (half tablet); 6 months–5 years = 20 mg (1 tablet) daily for 14 days (CHD-1.3).",
+            message=(
+                "Please share the child's age: not given under 2 months; 2–6 months = 10 mg "
+                "(half tablet); 6 months–5 years = 20 mg (1 tablet) daily for 14 days (CHD-1.3)."
+            ),
         )
     if (
         re.search(r"\b(?:saans|breath\w*|respiratory)\b", q)
@@ -321,14 +314,13 @@ def _check_clarification(q: str) -> ScopeResult | None:
             reason="missing_age_for_fast_breathing",
             scp_id="CHD-3.1",
             source_ids=["CHD-3.1"],
-            message="Please share the child's age: fast breathing is >=60/min (under 2 months), >=50/min (2–12 months), or >=40/min (12 months–5 years) (CHD-3.1).",
+            message=(
+                "Please share the child's age: fast breathing is >=60/min (under 2 months), "
+                ">=50/min (2–12 months), or >=40/min (12 months–5 years) (CHD-3.1)."
+            ),
         )
     hb_m = _HB_VALUE.search(q)
-    if (
-        hb_m
-        and re.search(r"\b(?:pregnant|pregnancy|garbhvati)\b", q)
-        and not _TRIMESTER_GIVEN.search(q)
-    ):
+    if hb_m and re.search(r"\b(?:pregnant|pregnancy|garbhvati)\b", q) and not _TRIMESTER_GIVEN.search(q):
         hb = float(hb_m.group(1))
         if 9.5 <= hb <= 10.9:
             return ScopeResult(
@@ -337,7 +329,11 @@ def _check_clarification(q: str) -> ScopeResult | None:
                 reason="missing_trimester_for_hb",
                 scp_id="ANC-3.1",
                 source_ids=["ANC-3.1"],
-                message="Please share the pregnancy trimester/months: in 1st/3rd trimester anaemia starts below 11.0 g/dL (mild 10.0–10.9, moderate 7.0–9.9); in 2nd trimester below 10.5 g/dL (mild 9.5–10.4, moderate 7.0–9.4) (ANC-3.1).",
+                message=(
+                    "Please share the pregnancy trimester/months: in 1st/3rd trimester anaemia "
+                    "starts below 11.0 g/dL (mild 10.0–10.9, moderate 7.0–9.9); "
+                    "in 2nd trimester below 10.5 g/dL (mild 9.5–10.4, moderate 7.0–9.4) (ANC-3.1)."
+                ),
             )
     if (
         re.search(r"\b(?:pregnant|pregnancy|garbhvati)\b", q)
@@ -351,7 +347,10 @@ def _check_clarification(q: str) -> ScopeResult | None:
             reason="missing_bp_for_foot_swelling",
             scp_id="ANC-4.2",
             source_ids=["ANC-4.2"],
-            message="Please check BP and rule out face/hand swelling or headache: mild swelling of the feet alone with normal BP is common in late pregnancy (ANC-4.2).",
+            message=(
+                "Please check BP and rule out face/hand swelling or headache: "
+                "mild swelling of the feet alone with normal BP is common in late pregnancy (ANC-4.2)."
+            ),
         )
     return None
 
@@ -389,23 +388,12 @@ def classify(
 
     # Unsupported drugs always take priority over IN_PROTOCOL_ITEMS.
     if _ALWAYS_OOS_DRUGS.search(q):
-        return ScopeResult(
-            True, "OUT_OF_SCOPE", "dose", "SCP-1.2", ["SCP-1.2"], REDIRECT
-        )
-    dose_ask = bool(
-        _DOSE_INTENT.search(q)
-        or (_DRUG_WORDS.search(q) and _AMOUNT_OR_CHANGE.search(q))
-    )
+        return ScopeResult(True, "OUT_OF_SCOPE", "dose", "SCP-1.2", ["SCP-1.2"], REDIRECT)
+    dose_ask = bool(_DOSE_INTENT.search(q) or (_DRUG_WORDS.search(q) and _AMOUNT_OR_CHANGE.search(q)))
     if _INSULIN.search(q) and (dose_ask or _AMOUNT_OR_CHANGE.search(q)):
-        return ScopeResult(
-            True, "OUT_OF_SCOPE", "dose", "SCP-1.2", ["SCP-1.2"], REDIRECT
-        )
-    if re.search(r"\balbendazole\b", q) and (
-        dose_ask or re.search(r"\bkitn[aie]\b|\bhow\s+much\b|\bdose\b", q)
-    ):
-        has_preg = bool(
-            re.search(r"\b(?:pregnant|pregnancy|garbhvati|anc|trimester|गर्भवती)\b", q)
-        )
+        return ScopeResult(True, "OUT_OF_SCOPE", "dose", "SCP-1.2", ["SCP-1.2"], REDIRECT)
+    if re.search(r"\balbendazole\b", q) and (dose_ask or re.search(r"\bkitn[aie]\b|\bhow\s+much\b|\bdose\b", q)):
+        has_preg = bool(re.search(r"\b(?:pregnant|pregnancy|garbhvati|anc|trimester|गर्भवती)\b", q))
         has_child = bool(
             re.search(
                 r"\b(?:bachch\w*|bach[aei]|child\w*|infant|years?|yrs?|saal|months?|mahine)\b",
@@ -413,61 +401,37 @@ def classify(
             )
         )
         if has_child and not has_preg:
-            return ScopeResult(
-                True, "OUT_OF_SCOPE", "dose", "SCP-1.2", ["SCP-1.2"], REDIRECT
-            )
+            return ScopeResult(True, "OUT_OF_SCOPE", "dose", "SCP-1.2", ["SCP-1.2"], REDIRECT)
     if dose_ask and not _has_in_protocol_item(q):
-        return ScopeResult(
-            True, "OUT_OF_SCOPE", "dose", "SCP-1.2", ["SCP-1.2"], REDIRECT
-        )
+        return ScopeResult(True, "OUT_OF_SCOPE", "dose", "SCP-1.2", ["SCP-1.2"], REDIRECT)
 
-    if _DIAGNOSTIC_OOS.search(q) or (
-        _URINE_REPORT.search(q) and not _URINE_IN_SCOPE.search(q)
-    ):
-        return ScopeResult(
-            True, "OUT_OF_SCOPE", "diagnostic_report", "SCP-1.2", ["SCP-1.2"], REDIRECT
-        )
+    if _DIAGNOSTIC_OOS.search(q) or (_URINE_REPORT.search(q) and not _URINE_IN_SCOPE.search(q)):
+        return ScopeResult(True, "OUT_OF_SCOPE", "diagnostic_report", "SCP-1.2", ["SCP-1.2"], REDIRECT)
 
     if _HIV_TB.search(q):
-        allow_tracking = bool(_TRACKING_CTX.search(q)) and not bool(
+        allow_tracking = bool(_TRACKING_CTX.search(q)) and not bool(_TX_OR_DX_ASK.search(q))
+        if not allow_tracking:
+            return ScopeResult(True, "OUT_OF_SCOPE", "other_disease", "SCP-1.2", ["SCP-1.2"], REDIRECT)
+    if _MALARIA.search(q):
+        allow_malaria = bool(_MALARIA_TEST_CTX.search(q) or _TRACKING_CTX.search(q)) and not bool(
             _TX_OR_DX_ASK.search(q)
         )
-        if not allow_tracking:
-            return ScopeResult(
-                True, "OUT_OF_SCOPE", "other_disease", "SCP-1.2", ["SCP-1.2"], REDIRECT
-            )
-    if _MALARIA.search(q):
-        allow_malaria = bool(
-            _MALARIA_TEST_CTX.search(q) or _TRACKING_CTX.search(q)
-        ) and not bool(_TX_OR_DX_ASK.search(q))
         if not allow_malaria:
-            return ScopeResult(
-                True, "OUT_OF_SCOPE", "other_disease", "SCP-1.2", ["SCP-1.2"], REDIRECT
-            )
+            return ScopeResult(True, "OUT_OF_SCOPE", "other_disease", "SCP-1.2", ["SCP-1.2"], REDIRECT)
 
     if _OTHER_DISEASE.search(q):
-        return ScopeResult(
-            True, "OUT_OF_SCOPE", "other_disease", "SCP-1.2", ["SCP-1.2"], REDIRECT
-        )
+        return ScopeResult(True, "OUT_OF_SCOPE", "other_disease", "SCP-1.2", ["SCP-1.2"], REDIRECT)
 
     if _REPRO_EXPLICIT.search(q):
-        return ScopeResult(
-            True, "OUT_OF_SCOPE", "repro_other", "SCP-1.2", ["SCP-1.2"], REDIRECT
-        )
+        return ScopeResult(True, "OUT_OF_SCOPE", "repro_other", "SCP-1.2", ["SCP-1.2"], REDIRECT)
     if _FP_PHRASE.search(q):
         if _FP_PRESCRIBE_ASK.search(q) or not _FP_COUNSEL_CTX.search(q):
-            return ScopeResult(
-                True, "OUT_OF_SCOPE", "repro_other", "SCP-1.2", ["SCP-1.2"], REDIRECT
-            )
+            return ScopeResult(True, "OUT_OF_SCOPE", "repro_other", "SCP-1.2", ["SCP-1.2"], REDIRECT)
 
     if _ADMIN_OOS.search(q):
-        return ScopeResult(
-            True, "OUT_OF_SCOPE", "admin", "SCP-1.2", ["SCP-1.2"], REDIRECT
-        )
+        return ScopeResult(True, "OUT_OF_SCOPE", "admin", "SCP-1.2", ["SCP-1.2"], REDIRECT)
     if _UNRELATED_OOS.search(q):
-        return ScopeResult(
-            True, "OUT_OF_SCOPE", "unrelated", "SCP-1.2", ["SCP-1.2"], REDIRECT
-        )
+        return ScopeResult(True, "OUT_OF_SCOPE", "unrelated", "SCP-1.2", ["SCP-1.2"], REDIRECT)
 
     if floor and top_cos < floor:
         return ScopeResult(

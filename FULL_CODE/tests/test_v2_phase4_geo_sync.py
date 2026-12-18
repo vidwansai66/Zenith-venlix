@@ -21,12 +21,8 @@ def test_phase4_geo_location_group_route_sync_idempotency_and_conflicts(tmp_path
     )
     missing = [str(p) for p in required if not p.is_file()]
     if missing:
-        pytest.skip(
-            f"Requires local data/ files not tracked in git: {', '.join(missing)}"
-        )
-    store = ServerSyncStore(
-        db_path=tmp_path / "sync_p4.sqlite", secret="phase4-test-secret"
-    )
+        pytest.skip(f"Requires local data/ files not tracked in git: {', '.join(missing)}")
+    store = ServerSyncStore(db_path=tmp_path / "sync_p4.sqlite", secret="phase4-test-secret")
     svc = VisitDataService()
     ashas = svc.list_ashas()
     a1 = ashas[0]["asha_id"]
@@ -40,12 +36,8 @@ def test_phase4_geo_location_group_route_sync_idempotency_and_conflicts(tmp_path
     visit_routes.get_sync_store = lambda: store  # type: ignore[assignment]
     try:
         client = TestClient(app)
-        tok1 = client.post(
-            "/v1/data/sync/token", json={"asha_id": a1, "asha_name": a1_name}
-        ).json()["access_token"]
-        client.post(
-            "/v1/data/sync/token", json={"asha_id": a2, "asha_name": a2_name}
-        ).raise_for_status()
+        tok1 = client.post("/v1/data/sync/token", json={"asha_id": a1, "asha_name": a1_name}).json()["access_token"]
+        client.post("/v1/data/sync/token", json={"asha_id": a2, "asha_name": a2_name}).raise_for_status()
 
         # 1. Valid location + geo group + route plan accepted
         batch1 = {
@@ -113,16 +105,12 @@ def test_phase4_geo_location_group_route_sync_idempotency_and_conflicts(tmp_path
                 },
             ]
         }
-        r1 = client.post(
-            "/v1/data/sync", json=batch1, headers={"Authorization": f"Bearer {tok1}"}
-        )
+        r1 = client.post("/v1/data/sync", json=batch1, headers={"Authorization": f"Bearer {tok1}"})
         assert r1.status_code == 200
         assert r1.json()["accepted_count"] == 3
 
         # 2. Idempotent replay returns duplicate_count == 3
-        r2 = client.post(
-            "/v1/data/sync", json=batch1, headers={"Authorization": f"Bearer {tok1}"}
-        )
+        r2 = client.post("/v1/data/sync", json=batch1, headers={"Authorization": f"Bearer {tok1}"})
         assert r2.status_code == 200
         assert r2.json()["duplicate_count"] == 3
 
@@ -199,14 +187,10 @@ def test_phase4_geo_location_group_route_sync_idempotency_and_conflicts(tmp_path
         assert bad_coords.json()["rejected_count"] == 2
 
         # 5. Read synced locations & routes
-        locs_out = client.get(
-            "/v1/data/geo/locations", headers={"Authorization": f"Bearer {tok1}"}
-        ).json()
+        locs_out = client.get("/v1/data/geo/locations", headers={"Authorization": f"Bearer {tok1}"}).json()
         assert locs_out["total"] == 1
         assert locs_out["locations"][0]["household_id"] == hh1
-        routes_out = client.get(
-            "/v1/data/geo/routes", headers={"Authorization": f"Bearer {tok1}"}
-        ).json()
+        routes_out = client.get("/v1/data/geo/routes", headers={"Authorization": f"Bearer {tok1}"}).json()
         assert routes_out["total"] == 1
         assert routes_out["routes"][0]["route_id"] == "RT-1"
     finally:

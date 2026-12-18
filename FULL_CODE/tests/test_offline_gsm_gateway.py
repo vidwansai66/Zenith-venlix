@@ -39,9 +39,7 @@ def test_encrypted_ble_frame_roundtrip_and_identity_check():
 
 def test_simulated_gateway_full_call_lifecycle_and_hangup_after_playback():
     hw = SimulatedGsmGatewayHardware(gateway_id="medshield-gw-sim-01")
-    svc = OfflineGsmGatewayService(
-        hardware=hw, tts=SimulatedTtsEngine(), gateway_id="medshield-gw-sim-01"
-    )
+    svc = OfflineGsmGatewayService(hardware=hw, tts=SimulatedTtsEngine(), gateway_id="medshield-gw-sim-01")
 
     payload = EmergencyGatewayPayload(
         request_id="gw-req-2",

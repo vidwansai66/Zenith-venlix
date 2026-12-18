@@ -94,9 +94,7 @@ def test_api_visit_list_filters_and_asha_household_member_links():
     assert all(item["asha_id"] == "ASHA-096P" for item in v_json["items"])
 
     # Priority filter
-    p1_res = client.get(
-        "/v1/data/visit-list", params={"asha_id": "ASHA-096P", "priority": 1}
-    )
+    p1_res = client.get("/v1/data/visit-list", params={"asha_id": "ASHA-096P", "priority": 1})
     assert p1_res.status_code == 200
     assert all(item["priority"] == 1 for item in p1_res.json()["items"])
 
@@ -177,14 +175,10 @@ def test_api_unknown_ids_and_invalid_params_do_not_leak_paths():
         assert "Zenith-Venlix" not in body and "C:\\" not in body
 
     # Invalid priority & status -> 400
-    bad_p = client.get(
-        "/v1/data/visit-list", params={"asha_id": "ASHA-096P", "priority": 9}
-    )
+    bad_p = client.get("/v1/data/visit-list", params={"asha_id": "ASHA-096P", "priority": 9})
     assert bad_p.status_code == 400
 
-    bad_s = client.get(
-        "/v1/data/visit-list", params={"asha_id": "ASHA-096P", "status": "later"}
-    )
+    bad_s = client.get("/v1/data/visit-list", params={"asha_id": "ASHA-096P", "status": "later"})
     assert bad_s.status_code == 400
 
     bad_v = client.get(
@@ -243,9 +237,7 @@ def test_api_asha_login_isolated_register_data(monkeypatch):
             }
         ]
     )
-    fake_res = SimpleNamespace(
-        enriched_register=reg, debug_df=pd.DataFrame(), visit_items=[]
-    )
+    fake_res = SimpleNamespace(enriched_register=reg, debug_df=pd.DataFrame(), visit_items=[])
     svc = VisitDataService(pipeline_result=fake_res)
     monkeypatch.setattr(visit_routes, "get_service", lambda: svc)
 

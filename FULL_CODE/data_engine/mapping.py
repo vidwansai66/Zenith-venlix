@@ -67,9 +67,7 @@ def validate_mappings(
             else [v.strip() for v in str(row["villages"]).split(";") if v.strip()]
         )
         if aid in asha_villages:
-            result.issues.append(
-                MappingIssue("duplicate_asha_id", aid, "Duplicate asha_id in ashas.csv")
-            )
+            result.issues.append(MappingIssue("duplicate_asha_id", aid, "Duplicate asha_id in ashas.csv"))
         asha_villages[aid] = set(vlist)
 
     # 2. Index households and validate household -> ASHA & village
@@ -148,11 +146,7 @@ def validate_mappings(
                 )
             )
         if aid not in asha_villages:
-            result.issues.append(
-                MappingIssue(
-                    "unknown_asha_in_member", mid, f"asha_id {aid!r} not in ashas.csv"
-                )
-            )
+            result.issues.append(MappingIssue("unknown_asha_in_member", mid, f"asha_id {aid!r} not in ashas.csv"))
         elif village not in asha_villages[aid]:
             result.issues.append(
                 MappingIssue(
@@ -214,9 +208,9 @@ def enrich_with_mappings(
     ashas_df: pd.DataFrame,
 ) -> pd.DataFrame:
     """Attach canonical household (house_no, head_name) and ASHA (asha_name) attributes to members."""
-    hh_cols = households_df[
-        ["household_id", "house_no", "head_member_id", "head_name", "members_count"]
-    ].rename(columns={"members_count": "household_members_count"})
+    hh_cols = households_df[["household_id", "house_no", "head_member_id", "head_name", "members_count"]].rename(
+        columns={"members_count": "household_members_count"}
+    )
     asha_cols = ashas_df[["asha_id", "asha_name"]]
     out = cleaned_register_df.merge(hh_cols, on="household_id", how="left")
     out = out.merge(asha_cols, on="asha_id", how="left")

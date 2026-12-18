@@ -21,12 +21,8 @@ def test_phase5_cross_feature_combined_sync_idempotency_and_conflicts(tmp_path):
     )
     missing = [str(p) for p in required if not p.is_file()]
     if missing:
-        pytest.skip(
-            f"Requires local data/ files not tracked in git: {', '.join(missing)}"
-        )
-    store = ServerSyncStore(
-        db_path=tmp_path / "sync_p5.sqlite", secret="phase5-test-secret"
-    )
+        pytest.skip(f"Requires local data/ files not tracked in git: {', '.join(missing)}")
+    store = ServerSyncStore(db_path=tmp_path / "sync_p5.sqlite", secret="phase5-test-secret")
     svc = VisitDataService()
     ashas = svc.list_ashas()
     a1 = ashas[0]["asha_id"]

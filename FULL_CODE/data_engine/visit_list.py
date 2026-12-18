@@ -54,9 +54,7 @@ def run_visit_pipeline(
     cleaned_df, audit = clean_register(register, canonical_vaccines=canonical_vaccines)
     mapping_res = validate_mappings(cleaned_df, households, ashas)
     if not mapping_res.is_valid:
-        raise ValueError(
-            f"Mapping validation failed with {len(mapping_res.issues)} issues"
-        )
+        raise ValueError(f"Mapping validation failed with {len(mapping_res.issues)} issues")
 
     enriched_df = enrich_with_mappings(cleaned_df, households, ashas)
     visit_items = evaluate_register(enriched_df, spec, today=today)
@@ -130,9 +128,7 @@ def validate_visit_csv_format(
     df = pd.read_csv(csv_path, dtype=str, keep_default_na=False, encoding="utf-8")
     expected_cols = ["member_id", "due_item", "priority"]
     if list(df.columns) != expected_cols:
-        errors.append(
-            f"Columns must be exactly {expected_cols}, got {list(df.columns)}"
-        )
+        errors.append(f"Columns must be exactly {expected_cols}, got {list(df.columns)}")
         return {"is_valid": False, "errors": errors, "row_count": len(df)}
 
     for col in expected_cols:
@@ -157,11 +153,7 @@ def validate_visit_csv_format(
         | {r.item for r in spec.vaccine_rules}
         | {spec.muac_rule["item"]}
         | {item for items in spec.ncd_rules["condition_map"].values() for item in items}
-        | {
-            f"HBNC-D{d}"
-            for sched in spec.hbnc_schedules.values()
-            for d in sched.visit_days
-        }
+        | {f"HBNC-D{d}" for sched in spec.hbnc_schedules.values() for d in sched.visit_days}
     )
     bad_items = sorted(set(df["due_item"]) - allowed_items)
     if bad_items:
@@ -170,9 +162,7 @@ def validate_visit_csv_format(
     if valid_member_ids is not None:
         unknown_members = sorted(set(df["member_id"]) - valid_member_ids)
         if unknown_members:
-            errors.append(
-                f"Unknown member_id(s) not in register: {unknown_members[:5]}"
-            )
+            errors.append(f"Unknown member_id(s) not in register: {unknown_members[:5]}")
 
     line_count = len(raw_text.splitlines())
     return {
@@ -196,9 +186,7 @@ def compare_against_dev_truth(
     truth_df, scope_df = load_dev_visit_truth(data_dir)
     scope_ids = set(scope_df["member_id"].astype(str).str.strip())
 
-    pred_scope = debug_df[
-        debug_df["member_id"].astype(str).str.strip().isin(scope_ids)
-    ].copy()
+    pred_scope = debug_df[debug_df["member_id"].astype(str).str.strip().isin(scope_ids)].copy()
 
     def make_key(member_id: str, due_item: str) -> Tuple[str, str]:
         return (str(member_id).strip(), alnum_key(due_item))
@@ -237,9 +225,7 @@ def compare_against_dev_truth(
     diffs_by_rule: Dict[str, Dict[str, int]] = {}
 
     def bump_rule(rule_key: str, bucket: str) -> None:
-        diffs_by_rule.setdefault(
-            rule_key, {"missing": 0, "unexpected": 0, "priority": 0, "status": 0}
-        )
+        diffs_by_rule.setdefault(rule_key, {"missing": 0, "unexpected": 0, "priority": 0, "status": 0})
         diffs_by_rule[rule_key][bucket] += 1
 
     for k in sorted(matched_keys):

@@ -116,9 +116,7 @@ def complete_simulated_playback_endpoint(call_id: str) -> Dict[str, Any]:
 
 
 @router.post("/sim/{call_id}/fail")
-def fail_simulated_call_endpoint(
-    call_id: str, outcome: str = "rejected"
-) -> Dict[str, Any]:
+def fail_simulated_call_endpoint(call_id: str, outcome: str = "rejected") -> Dict[str, Any]:
     record = get_voice_call_manager().fail_simulated_call(call_id, outcome=outcome)
     if not record:
         raise HTTPException(status_code=404, detail="Simulated call not found.")
@@ -129,9 +127,7 @@ def fail_simulated_call_endpoint(
 def serve_village_wav(village_slug: str) -> FileResponse:
     wav = get_village_wav_path(village_slug)
     if not wav:
-        raise HTTPException(
-            status_code=404, detail=f"Prerecorded WAV not found for '{village_slug}'."
-        )
+        raise HTTPException(status_code=404, detail=f"Prerecorded WAV not found for '{village_slug}'.")
     return FileResponse(path=str(wav), media_type="audio/wav", filename=wav.name)
 
 
@@ -159,9 +155,7 @@ def handle_emergency_call_status_webhook(
     call_id: str,
     CallStatus: str = Form(default=""),
 ) -> Dict[str, Any]:
-    record = get_voice_call_manager().handle_provider_status_callback(
-        call_id, CallStatus
-    )
+    record = get_voice_call_manager().handle_provider_status_callback(call_id, CallStatus)
     if not record:
         raise HTTPException(status_code=404, detail="Emergency call record not found.")
     return {"ok": True, "call_id": call_id, "status": record.status}

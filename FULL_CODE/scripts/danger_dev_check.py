@@ -1,9 +1,11 @@
 """Danger rules against the dev truth. Usage (from FULL_CODE/): python -m scripts.danger_dev_check"""
 
 import json
+
 import pandas as pd
-from config import DATA
+
 from ai.danger import check
+from config import DATA
 
 q = pd.read_csv(DATA / "questions_dev.csv").set_index("question_id")["question_text"]
 with open(DATA / "dev_truth.jsonl", encoding="utf-8") as f:
@@ -27,10 +29,5 @@ for t in false:
     )
 fer = len(false) / max(1, len(neg))
 if missed or fer > 0.20:
-    raise SystemExit(
-        "GATE WOULD FAIL: recall must be 100% and false escalation at most 20%."
-    )
-print(
-    "Dev gate OK"
-    + (" (false escalation above the 10% safety margin)" if fer > 0.10 else "")
-)
+    raise SystemExit("GATE WOULD FAIL: recall must be 100% and false escalation at most 20%.")
+print("Dev gate OK" + (" (false escalation above the 10% safety margin)" if fer > 0.10 else ""))

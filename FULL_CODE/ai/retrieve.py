@@ -43,13 +43,9 @@ class Retriever:
         sec_path = idx_dir / "sections.json"
         faiss_path = idx_dir / "faiss.index"
         if not sec_path.exists():
-            raise FileNotFoundError(
-                f"Missing sections metadata: {sec_path}. Run `python -m ai.build_index` first."
-            )
+            raise FileNotFoundError(f"Missing sections metadata: {sec_path}. Run `python -m ai.build_index` first.")
         if not faiss_path.exists():
-            raise FileNotFoundError(
-                f"Missing FAISS index: {faiss_path}. Run `python -m ai.build_index` first."
-            )
+            raise FileNotFoundError(f"Missing FAISS index: {faiss_path}. Run `python -m ai.build_index` first.")
 
         self.secs = json.loads(sec_path.read_text(encoding="utf-8"))
         if not self.secs:
@@ -65,8 +61,7 @@ class Retriever:
         emb_dim = getattr(embedder, "dim", None)
         if emb_dim is not None and int(emb_dim) != int(self.index.d):
             raise ValueError(
-                f"Embedding dimension mismatch: embedder produces {emb_dim} dims, "
-                f"FAISS index expects {self.index.d}"
+                f"Embedding dimension mismatch: embedder produces {emb_dim} dims, FAISS index expects {self.index.d}"
             )
         self.emb = embedder
 
@@ -109,21 +104,15 @@ class Retriever:
 
         cos, emb_rank = self.index.search(q_vec, n_secs)
         cos_vec = np.zeros(n_secs, dtype="float64")
-        for i, s in zip(emb_rank[0], cos[0]):
+        for i, s in zip(emb_rank[0], cos[0], strict=False):
             if i >= 0:
                 cos_vec[int(i)] = float(s)
         cmin, cmax = float(cos_vec.min()), float(cos_vec.max())
-        cos_norm = (
-            (cos_vec - cmin) / (cmax - cmin + 1e-9)
-            if cmax > cmin
-            else np.zeros(n_secs, dtype="float64")
-        )
+        cos_norm = (cos_vec - cmin) / (cmax - cmin + 1e-9) if cmax > cmin else np.zeros(n_secs, dtype="float64")
         fused = 0.65 * bm_norm + 0.35 * cos_norm + 0.25 * rare_norm
 
         # Deterministic sort: highest hybrid score, then highest cosine, then section index
-        ordered = sorted(
-            range(n_secs), key=lambda i: (-float(fused[i]), -float(cos_vec[i]), i)
-        )
+        ordered = sorted(range(n_secs), key=lambda i: (-float(fused[i]), -float(cos_vec[i]), i))
         results: list[RetrievalResult] = []
         seen_ids: set[str] = set()
         for idx in ordered:

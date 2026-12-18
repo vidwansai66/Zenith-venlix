@@ -18,7 +18,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from ai.pipeline import Assistant  # noqa: F401  (re-exported for spy/DI tests)
-from api.ai_routes import NOTICE, get_assistant, router as ai_router
+from api.ai_routes import NOTICE, get_assistant
+from api.ai_routes import router as ai_router
 
 __all__ = ["Assistant", "NOTICE", "_allowed_origins", "app", "get_assistant"]
 
@@ -27,11 +28,7 @@ os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
 
 DEFAULT_ALLOWED_ORIGINS = (
-    "https://localhost,"
-    "capacitor://localhost,"
-    "http://localhost,"
-    "http://localhost:3000,"
-    "http://127.0.0.1:3000"
+    "https://localhost,capacitor://localhost,http://localhost,http://localhost:3000,http://127.0.0.1:3000"
 )
 
 

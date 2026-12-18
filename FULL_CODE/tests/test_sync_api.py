@@ -132,18 +132,14 @@ def _pick_asha_fixtures():
 
 def test_sync_auth_idempotency_conflicts_and_authorization(tmp_path, monkeypatch):
     svc, (a1, a1_name, v1), (a2, _a2_name, v2) = _pick_asha_fixtures()
-    store = ServerSyncStore(
-        db_path=tmp_path / "sync_store.sqlite", secret="test-sync-secret"
-    )
+    store = ServerSyncStore(db_path=tmp_path / "sync_store.sqlite", secret="test-sync-secret")
     monkeypatch.setattr(visit_routes, "get_service", lambda: svc)
     monkeypatch.setattr(visit_routes, "get_sync_store", lambda: store)
 
     client = TestClient(create_app())
 
     # 1. Invalid token request fails 401
-    bad_tok = client.post(
-        "/v1/data/sync/token", json={"asha_id": a1, "asha_name": "Wrong Name"}
-    )
+    bad_tok = client.post("/v1/data/sync/token", json={"asha_id": a1, "asha_name": "Wrong Name"})
     assert bad_tok.status_code == 401
 
     # 2. Unauthenticated / forged sync rejected 401
@@ -158,18 +154,13 @@ def test_sync_auth_idempotency_conflicts_and_authorization(tmp_path, monkeypatch
     )
 
     # 3. Valid sync token
-    tok_res = client.post(
-        "/v1/data/sync/token", json={"asha_id": a1, "asha_name": a1_name}
-    )
+    tok_res = client.post("/v1/data/sync/token", json={"asha_id": a1, "asha_name": a1_name})
     assert tok_res.status_code == 200
     token = tok_res.json()["access_token"]
     headers = {"Authorization": f"Bearer {token}"}
 
     # Cross-ASHA sync status check returns 403
-    assert (
-        client.get(f"/v1/data/sync/status?asha_id={a2}", headers=headers).status_code
-        == 403
-    )
+    assert client.get(f"/v1/data/sync/status?asha_id={a2}", headers=headers).status_code == 403
 
     # 4. Sync visit completion + alert status + Telugu follow-up note
     visit_key = f"{v1['member_id']}::{v1['due_item']}"

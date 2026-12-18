@@ -110,9 +110,7 @@ NEGATIONS = {
     "nei",
     "ledu",
 }
-CLAUSE_BREAKS = (
-    r"[,;!?\n]|(?<!\d)\.(?!\d)|\b(?:lekin|par|magar|but|aur|and|phir|then)\b"
-)
+CLAUSE_BREAKS = r"[,;!?\n]|(?<!\d)\.(?!\d)|\b(?:lekin|par|magar|but|aur|and|phir|then)\b"
 
 CONTEXT = {
     "pregnant": [
@@ -1116,9 +1114,7 @@ RULES = [
         "sign": "newborn hypothermia (cold to touch)",
         "who": ["newborn"],
         "urgency": "IMMEDIATE_108",
-        "groups": [
-            ["cold to touch", "thanda lag raha", "thanda lag", "thanda pad", "ठंडा लग"]
-        ],
+        "groups": [["cold to touch", "thanda lag raha", "thanda lag", "thanda pad", "ठंडा लग"]],
         "negation_ok": False,
         "numeric": None,
     },
@@ -1215,9 +1211,7 @@ RULES = [
         "sign": "child vomits everything",
         "who": ["child"],
         "urgency": "IMMEDIATE_108",
-        "groups": [
-            ["vomits everything", "sab ulti", "har cheez ulti", "kuch nahi tik"]
-        ],
+        "groups": [["vomits everything", "sab ulti", "har cheez ulti", "kuch nahi tik"]],
         "negation_ok": False,
         "numeric": None,
     },
@@ -1374,9 +1368,7 @@ RULES = [
         "sign": "diarrhoea in child with severe malnutrition",
         "who": ["child"],
         "urgency": "IMMEDIATE_108",
-        "groups": [
-            ["diarrhoea", "dast", "patle dast", "loose motion", "loose motions", "दस्त"]
-        ],
+        "groups": [["diarrhoea", "dast", "patle dast", "loose motion", "loose motions", "दस्त"]],
         "negation_ok": False,
         "numeric": "muac_sam_or_label",
     },

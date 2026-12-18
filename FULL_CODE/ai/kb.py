@@ -59,7 +59,7 @@ def table_to_sentences(text: str) -> str:
         if header is None:
             header = cells
             continue
-        out.append("; ".join(f"{h}: {v}" for h, v in zip(header, cells)))
+        out.append("; ".join(f"{h}: {v}" for h, v in zip(header, cells, strict=False)))
     return "\n".join(out)
 
 

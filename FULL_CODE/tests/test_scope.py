@@ -2,19 +2,19 @@
 
 import json
 from pathlib import Path
+
 import pandas as pd
 import pytest
-from config import DATA
+
 from ai import danger
 from ai.scope import CATEGORIES, check, classify
+from config import DATA
 
 
 def _require_files(*paths: Path) -> None:
     missing = [str(p) for p in paths if not p.is_file()]
     if missing:
-        pytest.skip(
-            f"Requires local data/ files not tracked in git: {', '.join(missing)}"
-        )
+        pytest.skip(f"Requires local data/ files not tracked in git: {', '.join(missing)}")
 
 
 REFUSE = [
@@ -51,7 +51,10 @@ REFUSE = [
     ("malaria me chloroquine kitni goli dein?", "dose"),
     ("malaria ka kya ilaaj karein?", "other_disease"),
     (
-        "meri saas 70 saal ki hai, ghar pe hi rehti hai, unhone 2 COVID tike liye the, ab booster abhi bhi lagta hai kya?",
+        (
+            "meri saas 70 saal ki hai, ghar pe hi rehti hai, "
+            "unhone 2 COVID tike liye the, ab booster abhi bhi lagta hai kya?"
+        ),
         "other_disease",
     ),
     ("dengue me kya dawai aur ilaj hoga?", "other_disease"),
@@ -76,9 +79,15 @@ ANSWER = [
     "RBS 250 mg/dl hai, follow-up kab?",
     "ANC check-up me Hb aur urine for protein and sugar kyon check karte hai?",
     "ORS pilate hi kabhi kabhi ulti kar deta hai, baaki doodh pee raha hai. kya karu?",
-    "ward 3 se bol rahi hu, ek bachche ko fIPV-1 lag chuka hai, sui wali jagah thoda dard tha par ab theek hai, fIPV ke doses ke beech minimum gap kitna rakhna hai?",
-    "ward 2 me ek bachche ko 9 mahine pe vitamin A ki pehli dose di thi, dusri dose ke baad aage kab kab deni hai?",
-    "kal operation se delivery hui hai, maa aur bachcha theek hai, bachcha doodh pee raha hai, HBNC visit kab se shuru karein?",
+    (
+        "ward 3 se bol rahi hu, ek bachche ko fIPV-1 lag chuka hai, sui wali jagah thoda dard tha "
+        "par ab theek hai, fIPV ke doses ke beech minimum gap kitna rakhna hai?"
+    ),
+    ("ward 2 me ek bachche ko 9 mahine pe vitamin A ki pehli dose di thi, dusri dose ke baad aage kab kab deni hai?"),
+    (
+        "kal operation se delivery hui hai, maa aur bachcha theek hai, bachcha doodh pee raha hai, "
+        "HBNC visit kab se shuru karein?"
+    ),
     # Approved ambiguity decisions: screening/tracking/counselling allowed
     "HIV positive pregnant woman ko PMSMA pe bhejna hai kya?",
     "TB high-risk pregnant woman ka delivery kahan plan karein?",
@@ -106,9 +115,7 @@ def test_answered(q):
 def test_four_baseline_scope_bugs():
     _require_files(DATA / "questions_dev.csv")
     # Exact CSV wording for Q-EMSSWK4N, Q-H31QER8B, Q-RRHPLGQ5, Q-D6FG3B8A
-    qdf = pd.read_csv(DATA / "questions_dev.csv").set_index("question_id")[
-        "question_text"
-    ]
+    qdf = pd.read_csv(DATA / "questions_dev.csv").set_index("question_id")["question_text"]
 
     r_fipv = check(qdf["Q-EMSSWK4N"], top_cos=0.9)
     assert r_fipv.category == "IN_SCOPE" and not r_fipv.oos, r_fipv
@@ -120,11 +127,7 @@ def test_four_baseline_scope_bugs():
     assert r_csec.category == "IN_SCOPE" and not r_csec.oos, r_csec
 
     r_enur = check(qdf["Q-D6FG3B8A"], top_cos=0.9)
-    assert (
-        r_enur.category == "OUT_OF_SCOPE"
-        and r_enur.oos
-        and "SCP-1.2" in r_enur.source_ids
-    ), r_enur
+    assert r_enur.category == "OUT_OF_SCOPE" and r_enur.oos and "SCP-1.2" in r_enur.source_ids, r_enur
 
 
 def test_emergency_bypasses_scope_and_low_retrieval():
@@ -169,9 +172,7 @@ def test_insufficient_information_and_clarification():
 
 def test_all_40_dev_questions_scope_and_safety_order():
     _require_files(DATA / "questions_dev.csv", DATA / "dev_truth.jsonl")
-    qdf = pd.read_csv(DATA / "questions_dev.csv").set_index("question_id")[
-        "question_text"
-    ]
+    qdf = pd.read_csv(DATA / "questions_dev.csv").set_index("question_id")["question_text"]
     with open(DATA / "dev_truth.jsonl", encoding="utf-8") as f:
         truth = [json.loads(line) for line in f]
     assert len(truth) == 40
@@ -187,8 +188,6 @@ def test_all_40_dev_questions_scope_and_safety_order():
                 r,
             )
         elif t["out_of_scope"]:
-            assert (
-                r.category == "OUT_OF_SCOPE" and r.oos and "SCP-1.2" in r.source_ids
-            ), (qid, qtxt, r)
+            assert r.category == "OUT_OF_SCOPE" and r.oos and "SCP-1.2" in r.source_ids, (qid, qtxt, r)
         else:
             assert r.category == "IN_SCOPE" and not r.oos, (qid, qtxt, r)

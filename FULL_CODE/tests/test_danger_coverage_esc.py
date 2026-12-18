@@ -44,9 +44,7 @@ def test_esc_coverage_must_fire(question: str, expected_rule: str) -> None:
     res = danger.check(question)
     assert res.fired is True, f"Expected emergency escalation for: {question!r}"
     rule_ids = {h[0] for h in res.hits}
-    assert expected_rule in rule_ids, (
-        f"Expected {expected_rule} in {rule_ids} for {question!r}"
-    )
+    assert expected_rule in rule_ids, f"Expected {expected_rule} in {rule_ids} for {question!r}"
 
 
 @pytest.mark.parametrize(
@@ -68,6 +66,4 @@ def test_esc_coverage_must_fire(question: str, expected_rule: str) -> None:
 )
 def test_esc_coverage_must_not_fire(question: str) -> None:
     res = danger.check(question)
-    assert res.fired is False, (
-        f"Unexpected escalation for: {question!r} (hits={res.hits})"
-    )
+    assert res.fired is False, f"Unexpected escalation for: {question!r} (hits={res.hits})"

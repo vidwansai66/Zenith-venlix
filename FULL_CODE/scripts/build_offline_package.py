@@ -19,9 +19,7 @@ from data_engine.cleaner import clean_register
 from data_engine.loader import load_ashas, load_household_register, load_households
 from data_engine.visit_list import run_visit_pipeline
 
-DEFAULT_OUTPUT = (
-    FULL_CODE_DIR / "frontend" / "public" / "offline" / "data_package.v1.json"
-)
+DEFAULT_OUTPUT = FULL_CODE_DIR / "frontend" / "public" / "offline" / "data_package.v1.json"
 
 
 def _sha256_bytes(data: bytes) -> str:
@@ -87,9 +85,7 @@ def build_offline_package(
         canonical_vaccines=[v.item for v in pipeline.spec.vaccine_rules],
     )
     if audit.rejected_records:
-        raise ValueError(
-            f"Package blocked: {len(audit.rejected_records)} rejected register records"
-        )
+        raise ValueError(f"Package blocked: {len(audit.rejected_records)} rejected register records")
 
     raw_columns = [
         "member_id",
@@ -173,16 +169,12 @@ def build_offline_package(
     }
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(
-        json.dumps(package, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
-    )
+    out_path.write_text(json.dumps(package, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return package
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(
-        description="Build versioned offline data package for Android APK"
-    )
+    ap = argparse.ArgumentParser(description="Build versioned offline data package for Android APK")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUTPUT)
     ap.add_argument("--version", default="1.0.0")
     args = ap.parse_args()

@@ -7,19 +7,16 @@ import sys
 
 from fastapi.testclient import TestClient
 
+import scripts.export_openapi as export_openapi_mod
 from ai.answer import Answerer
 from ai.pipeline import Assistant
 from ai.retrieve import RetrievalResult
 from api import main as api_main
 from api.main import NOTICE, _allowed_origins, app, get_assistant
 from config import INDEX, ROOT
-import scripts.export_openapi as export_openapi_mod
 from scripts.export_openapi import main as export_openapi_main
 
-SECTIONS = {
-    s["id"]: s
-    for s in json.loads((INDEX / "sections.json").read_text(encoding="utf-8"))
-}
+SECTIONS = {s["id"]: s for s in json.loads((INDEX / "sections.json").read_text(encoding="utf-8"))}
 
 
 class _FastRetriever:
@@ -47,21 +44,11 @@ class _FastRetriever:
 
 class _FastLLM:
     def create_chat_completion(self, messages, max_tokens=96, temperature=0):
-        return {
-            "choices": [
-                {
-                    "message": {
-                        "content": "3rd ANC is between 28 and 34 weeks (ANC-1.2)."
-                    }
-                }
-            ]
-        }
+        return {"choices": [{"message": {"content": "3rd ANC is between 28 and 34 weeks (ANC-1.2)."}}]}
 
 
 def _make_mock_assistant(hits=None) -> Assistant:
-    return Assistant(
-        retriever=_FastRetriever(hits=hits), answerer=Answerer(llm=_FastLLM())
-    )
+    return Assistant(retriever=_FastRetriever(hits=hits), answerer=Answerer(llm=_FastLLM()))
 
 
 def test_health_and_cors_never_wildcard(monkeypatch):
@@ -77,9 +64,7 @@ def test_health_and_cors_never_wildcard(monkeypatch):
         assert body["llm_loaded"] is False
         assert isinstance(body["sections_count"], int) and body["sections_count"] > 0
 
-    monkeypatch.setenv(
-        "ALLOWED_ORIGINS", "*, http://localhost:3000, http://127.0.0.1:3000"
-    )
+    monkeypatch.setenv("ALLOWED_ORIGINS", "*, http://localhost:3000, http://127.0.0.1:3000")
     origins = _allowed_origins()
     assert "*" not in origins
     assert origins == ["http://localhost:3000", "http://127.0.0.1:3000"]
@@ -98,9 +83,7 @@ def test_ask_both_request_shapes_and_frontend_contract(monkeypatch):
             assert d1["route"] == "IN_SCOPE" and d1["category"] == "IN_SCOPE"
             assert d1["urgency"] is None and not d1["escalate"] and not d1["refused"]
             assert d1["cited_section_ids"] == ["ANC-1.2"]
-            assert d1["citations"] == [
-                {"id": "ANC-1.2", "title": SECTIONS["ANC-1.2"]["title"]}
-            ]
+            assert d1["citations"] == [{"id": "ANC-1.2", "title": SECTIONS["ANC-1.2"]["title"]}]
             assert d1["notice"] == NOTICE
             assert "28–34 hafte" in d1["answer_text"]
             assert d1["metadata"]["detected_language"] == "hinglish"
@@ -108,9 +91,7 @@ def test_ask_both_request_shapes_and_frontend_contract(monkeypatch):
             assert isinstance(d1["latency_ms"], float)
 
             # 1b) English query preserves English answer_text
-            r_en = client.post(
-                "/v1/ask", json={"question": "When is the 3rd ANC check-up?"}
-            )
+            r_en = client.post("/v1/ask", json={"question": "When is the 3rd ANC check-up?"})
             assert r_en.status_code == 200
             d_en = r_en.json()
             assert "28 and 34 weeks" in d_en["answer_text"]
@@ -159,9 +140,7 @@ def test_emergency_immediate_108_same_day_mo_refusal_and_insufficient(monkeypatc
             # IMMEDIATE_108
             r_imm = client.post(
                 "/v1/ask",
-                json={
-                    "question_text": "kisan ko snakebite ho gaya hai, paracetamol du kya?"
-                },
+                json={"question_text": "kisan ko snakebite ho gaya hai, paracetamol du kya?"},
             )
             assert r_imm.status_code == 200
             j_imm = r_imm.json()
@@ -181,9 +160,7 @@ def test_emergency_immediate_108_same_day_mo_refusal_and_insufficient(monkeypatc
             assert "Same Day" in j_sd["redirect_target"]
 
             # OUT_OF_SCOPE refusal
-            r_oos = client.post(
-                "/v1/ask", json={"question_text": "amoxicillin kitna dena hai?"}
-            )
+            r_oos = client.post("/v1/ask", json={"question_text": "amoxicillin kitna dena hai?"})
             assert r_oos.status_code == 200
             j_oos = r_oos.json()
             assert j_oos["refused"] and not j_oos["escalate"]
@@ -203,13 +180,9 @@ def test_emergency_immediate_108_same_day_mo_refusal_and_insufficient(monkeypatc
                 rank=1,
             )
         ]
-        app.dependency_overrides[get_assistant] = lambda: _make_mock_assistant(
-            hits=low_hits
-        )
+        app.dependency_overrides[get_assistant] = lambda: _make_mock_assistant(hits=low_hits)
         with TestClient(app) as client:
-            r_ins = client.post(
-                "/v1/ask", json={"question": "what is the capital of France?"}
-            )
+            r_ins = client.post("/v1/ask", json={"question": "what is the capital of France?"})
             assert r_ins.status_code == 200
             j_ins = r_ins.json()
             assert j_ins["refused"] and not j_ins["escalate"]
@@ -278,18 +251,8 @@ def test_lifecycle_shared_assistant_lazy_mode_and_openapi_export(tmp_path, monke
     monkeypatch.setenv("H5_LAZY_LOAD", "0")
     with TestClient(app) as client:
         assert calls == 1
-        assert (
-            client.post(
-                "/v1/ask", json={"question": "3rd ANC kab hota hai?"}
-            ).status_code
-            == 200
-        )
-        assert (
-            client.post(
-                "/v1/ask", json={"question_text": "3rd ANC kab hota hai?"}
-            ).status_code
-            == 200
-        )
+        assert client.post("/v1/ask", json={"question": "3rd ANC kab hota hai?"}).status_code == 200
+        assert client.post("/v1/ask", json={"question_text": "3rd ANC kab hota hai?"}).status_code == 200
         assert calls == 1
 
     api_main.get_assistant.cache_clear()
@@ -342,9 +305,7 @@ def test_canonical_main_and_ai_app_share_single_assistant(monkeypatch):
     with TestClient(api_main.app) as c_main, TestClient(ai_app.app) as c_compat:
         assert calls == 1
         r1 = c_main.post("/v1/ask", json={"question": "When is the 3rd ANC check-up?"})
-        r2 = c_compat.post(
-            "/v1/ask", json={"question_text": "When is the 3rd ANC check-up?"}
-        )
+        r2 = c_compat.post("/v1/ask", json={"question_text": "When is the 3rd ANC check-up?"})
         assert r1.status_code == 200 and r2.status_code == 200
         assert calls == 1
 

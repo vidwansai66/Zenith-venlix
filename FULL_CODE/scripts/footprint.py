@@ -54,9 +54,7 @@ def main() -> int:
     bot = Assistant(use_llm=True)
     load_ms = (time.perf_counter() - t0) * 1000.0
 
-    questions = pd.read_csv(DATA / "questions_test.csv", dtype=str)[
-        "question_text"
-    ].tolist()
+    questions = pd.read_csv(DATA / "questions_test.csv", dtype=str)["question_text"].tolist()
     lat = [bot.ask(q)["latency_ms"] for q in questions]
 
     files = {
@@ -64,14 +62,10 @@ def main() -> int:
         "e5_onnx": EMB_DIR / EMB_ONNX_FILE,
         "e5_tokenizer": TOKENIZER_FILE,
     }
-    file_sizes_mb = {
-        name: round(p.stat().st_size / 2**20, 2) for name, p in files.items()
-    }
+    file_sizes_mb = {name: round(p.stat().st_size / 2**20, 2) for name, p in files.items()}
     size_mb = sum(p.stat().st_size for p in files.values()) / 2**20
     index_files = [INDEX / "faiss.index", INDEX / "sections.json"]
-    index_size_mb = round(
-        sum(p.stat().st_size for p in index_files if p.exists()) / 2**20, 2
-    )
+    index_size_mb = round(sum(p.stat().st_size for p in index_files if p.exists()) / 2**20, 2)
 
     footprint = {
         "model_names": [
@@ -84,9 +78,7 @@ def main() -> int:
         "offline": True,
     }
     (ROOT / "submission").mkdir(exist_ok=True)
-    (ROOT / "submission" / "H5_footprint.json").write_text(
-        json.dumps(footprint, indent=2) + "\n", encoding="utf-8"
-    )
+    (ROOT / "submission" / "H5_footprint.json").write_text(json.dumps(footprint, indent=2) + "\n", encoding="utf-8")
 
     sorted_lat = sorted(lat)
     p95_idx = max(0, min(len(sorted_lat) - 1, int(0.95 * len(sorted_lat)) - 1))
@@ -107,9 +99,7 @@ def main() -> int:
         "os": platform.platform(),
         "python": platform.python_version(),
     }
-    (ROOT / "FULL_CODE" / "footprint_details.json").write_text(
-        json.dumps(details, indent=2) + "\n", encoding="utf-8"
-    )
+    (ROOT / "FULL_CODE" / "footprint_details.json").write_text(json.dumps(details, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(details, indent=2))
     return 0
 

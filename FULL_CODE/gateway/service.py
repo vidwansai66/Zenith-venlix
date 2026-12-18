@@ -31,9 +31,7 @@ class GatewayCallSession:
     auto_disconnected: bool = False
     error_message: Optional[str] = None
     events: List[str] = field(default_factory=list)
-    updated_at: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
-    )
+    updated_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
     def transition(self, next_status: str, error: Optional[str] = None) -> None:
         self.status = next_status
@@ -87,20 +85,14 @@ class OfflineGsmGatewayService:
 
     def handle_encrypted_ble_frame(self, frame: Dict[str, str]) -> Dict[str, Any]:
         if not self.ble_connected:
-            raise ConnectionError(
-                "Bluetooth connection to GSM gateway is disconnected."
-            )
+            raise ConnectionError("Bluetooth connection to GSM gateway is disconnected.")
         data = decrypt_ble_frame(frame, self.shared_ble_key, self.gateway_id)
         payload = EmergencyGatewayPayload.from_dict(data)
         return self.process_emergency_call(payload)
 
-    def process_emergency_call(
-        self, payload: EmergencyGatewayPayload
-    ) -> Dict[str, Any]:
+    def process_emergency_call(self, payload: EmergencyGatewayPayload) -> Dict[str, Any]:
         if not payload.user_initiated:
-            raise ValueError(
-                "Gateway call requires explicit user tap (user_initiated=True)."
-            )
+            raise ValueError("Gateway call requires explicit user tap (user_initiated=True).")
         if not payload.request_id.strip():
             raise ValueError("Unique request_id is required.")
 
@@ -152,9 +144,7 @@ class OfflineGsmGatewayService:
         played = self.hardware.play_audio_to_call(wav_bytes)
         if not played:
             self.hardware.hangup_call()
-            session.transition(
-                "playback_failed", "TTS audio playback failed before completion."
-            )
+            session.transition("playback_failed", "TTS audio playback failed before completion.")
             return {**session.to_status_dict(), "duplicate_prevented": False}
 
         session.transition("playback_completed")

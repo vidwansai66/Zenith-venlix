@@ -43,7 +43,7 @@ class GsmGatewayHardware(ABC):
 
     @abstractmethod
     def dial_voice_call(self, phone_number: str) -> str:
-        """Dial phone_number and return call outcome ('answered', 'busy', 'no_answer', 'rejected', 'network_failure')."""
+        """Dial phone_number and return call outcome (answered, busy, no_answer, rejected, network_failure)."""
         ...
 
     @abstractmethod
@@ -76,9 +76,7 @@ class Sim7600GatewayAdapter(GsmGatewayHardware):
 
     def _send_at(self, cmd: str) -> str:
         if self._at_transport is None:
-            raise RuntimeError(
-                f"No physical SIM7600 serial transport attached on {self.serial_port}."
-            )
+            raise RuntimeError(f"No physical SIM7600 serial transport attached on {self.serial_port}.")
         return self._at_transport(cmd)
 
     def initialize_modem(self) -> GatewayHealthStatus:
@@ -119,9 +117,7 @@ class Sim7600GatewayAdapter(GsmGatewayHardware):
     def play_audio_to_call(self, wav_bytes: bytes) -> bool:
         if not wav_bytes:
             return False
-        raise RuntimeError(
-            "Physical audio-device playback requires Raspberry Pi ALSA/PCM hardware."
-        )
+        raise RuntimeError("Physical audio-device playback requires Raspberry Pi ALSA/PCM hardware.")
 
     def hangup_call(self) -> None:
         self._send_at("AT+CHUP")
@@ -217,11 +213,7 @@ class SimulatedGsmGatewayHardware(GsmGatewayHardware):
         return False
 
     def hangup_call(self) -> None:
-        if (
-            self.in_call
-            and self.playback_completed_count == 0
-            and self.playback_succeeds
-        ):
+        if self.in_call and self.playback_completed_count == 0 and self.playback_succeeds:
             self.hung_up_before_playback = True
         self.in_call = False
         self.hangup_count += 1

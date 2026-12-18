@@ -14,7 +14,7 @@ import time
 from importlib import metadata
 from pathlib import Path
 
-from config import ROOT, DATA, LLM_PATH, EMB_DIR, EMB_ONNX_FILE, TOKENIZER_FILE
+from config import DATA, EMB_DIR, EMB_ONNX_FILE, LLM_PATH, ROOT, TOKENIZER_FILE
 
 REQUIRED = [
     "numpy",
@@ -64,9 +64,7 @@ for group, names in (("required", REQUIRED), ("dev", DEV_ONLY), ("optional", OPT
 for name in MUST_NOT_BE_NEEDED:
     v = version(name)
     if v:
-        print(
-            f"  note {name:<18} {v:<12} installed, but the runtime must not import it"
-        )
+        print(f"  note {name:<18} {v:<12} installed, but the runtime must not import it")
 
 print("\n[data]")
 for rel in [
@@ -109,16 +107,8 @@ if emb_onnx.exists() and version("onnxruntime"):
     print("  inputs: ", [(i.name, i.shape) for i in sess.get_inputs()])
     print("  outputs:", [(o.name, o.shape) for o in sess.get_outputs()])
     size = mb(emb_onnx)
-    guess = (
-        "full precision (float32)"
-        if size > 300
-        else "probably int8-quantised"
-        if size < 200
-        else "unclear"
-    )
-    print(
-        f"  size {size:.0f} MiB -> {guess} (multilingual-e5-small is ~450 MiB in float32, ~115 MiB in int8)"
-    )
+    guess = "full precision (float32)" if size > 300 else "probably int8-quantised" if size < 200 else "unclear"
+    print(f"  size {size:.0f} MiB -> {guess} (multilingual-e5-small is ~450 MiB in float32, ~115 MiB in int8)")
     if version("onnx"):
         import onnx
 
@@ -201,9 +191,7 @@ if not problems:
 
     valid_nums = bool(np.isfinite(raw_out).all() and np.isfinite(v).all())
     sims = v[1:] @ v[0]
-    print(
-        f"  tokenizers {tokenizers.__version__}, inputs { {k: x.shape for k, x in feed.items()} }"
-    )
+    print(f"  tokenizers {tokenizers.__version__}, inputs { {k: x.shape for k, x in feed.items()} }")
     print(
         f"  raw output '{out_name}' shape {raw_out.shape}, pooled shape {v.shape}, finite={valid_nums}, "
         f"{(time.perf_counter() - t) * 1000:.0f} ms including load"
@@ -231,30 +219,16 @@ if not problems and "--no-llm" not in sys.argv:
         temperature=0,
     )
     reply = out["choices"][0]["message"]["content"].strip()
-    print(
-        f"  loaded in {load_s:.1f} s; replied {reply!r} "
-        f"in {(time.perf_counter() - t) * 1000:.0f} ms"
-    )
+    print(f"  loaded in {load_s:.1f} s; replied {reply!r} in {(time.perf_counter() - t) * 1000:.0f} ms")
     if not reply:
         problems.append("LLM returned an empty reply")
 
-imported_forbidden = [
-    m
-    for m in ("torch", "transformers", "sentence_transformers", "optimum")
-    if m in sys.modules
-]
+imported_forbidden = [m for m in ("torch", "transformers", "sentence_transformers", "optimum") if m in sys.modules]
 if imported_forbidden:
     problems.append(f"forbidden modules imported at runtime: {imported_forbidden}")
 else:
     print("\n[runtime isolation]")
     print("  ok   torch, transformers, sentence_transformers, optimum not imported")
 
-print(
-    "\n"
-    + (
-        "ALL REQUIRED CHECKS PASSED"
-        if not problems
-        else "PROBLEMS:\n  - " + "\n  - ".join(problems)
-    )
-)
+print("\n" + ("ALL REQUIRED CHECKS PASSED" if not problems else "PROBLEMS:\n  - " + "\n  - ".join(problems)))
 sys.exit(1 if problems else 0)

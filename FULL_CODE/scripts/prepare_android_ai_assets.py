@@ -30,7 +30,7 @@ from ai.answer import INSUFFICIENT_FALLBACK  # noqa: E402
 from ai.normalize import STOPWORDS  # noqa: E402
 from ai.pipeline import DEFAULT_COS_FLOOR  # noqa: E402
 from api import multilingual  # noqa: E402
-from config import (
+from config import (  # noqa: E402  # Allow sys.path setup for FULL_CODE modules before project imports.
     EMB_DIR,
     EMB_ONNX_FILE,
     INDEX,
@@ -42,9 +42,7 @@ from config import (
 )  # noqa: E402
 from scripts.export_rules import build_bundle  # noqa: E402
 
-ANDROID_AI_ASSETS_DIR = (
-    FULL_CODE_DIR / "frontend" / "android" / "app" / "src" / "main" / "assets" / "ai"
-)
+ANDROID_AI_ASSETS_DIR = FULL_CODE_DIR / "frontend" / "android" / "app" / "src" / "main" / "assets" / "ai"
 
 
 def export_e5_vocab_bin(tokenizer_json_path: Path, out_path: Path) -> int:
@@ -59,11 +57,7 @@ def export_e5_vocab_bin(tokenizer_json_path: Path, out_path: Path) -> int:
     eos_id = added.get("</s>", 2)
 
     with out_path.open("wb") as f:
-        f.write(
-            struct.pack(
-                "<4sIIIIII", b"E5VB", 1, bos_id, pad_id, eos_id, unk_id, len(vocab)
-            )
-        )
+        f.write(struct.pack("<4sIIIIII", b"E5VB", 1, bos_id, pad_id, eos_id, unk_id, len(vocab)))
         for piece, score in vocab:
             raw = piece.encode("utf-8")
             f.write(struct.pack("<Hf", len(raw), float(score)))
@@ -77,9 +71,7 @@ def export_faiss_vectors_bin(faiss_index_path: Path, out_path: Path) -> tuple[in
     dim = int(idx.d)
     vecs = np.asarray(idx.reconstruct_n(0, ntotal), dtype="<f4")
     if vecs.shape != (ntotal, dim):
-        raise ValueError(
-            f"Unexpected FAISS matrix shape {vecs.shape}, expected ({ntotal}, {dim})"
-        )
+        raise ValueError(f"Unexpected FAISS matrix shape {vecs.shape}, expected ({ntotal}, {dim})")
     with out_path.open("wb") as f:
         f.write(struct.pack("<4sII", b"FAIP", ntotal, dim))
         f.write(vecs.tobytes())
@@ -147,9 +139,7 @@ def copy_if_changed(src: Path, dst: Path) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "--skip-models", action="store_true", help="Skip copying large ONNX/GGUF files"
-    )
+    parser.add_argument("--skip-models", action="store_true", help="Skip copying large ONNX/GGUF files")
     args = parser.parse_args()
 
     ANDROID_AI_ASSETS_DIR.mkdir(parents=True, exist_ok=True)
@@ -160,14 +150,10 @@ def main() -> int:
         raise FileNotFoundError(f"Missing AI index files in {INDEX}")
 
     copy_if_changed(sec_src, ANDROID_AI_ASSETS_DIR / "sections.json")
-    n_secs, dim = export_faiss_vectors_bin(
-        faiss_src, ANDROID_AI_ASSETS_DIR / "faiss_vectors.bin"
-    )
+    n_secs, dim = export_faiss_vectors_bin(faiss_src, ANDROID_AI_ASSETS_DIR / "faiss_vectors.bin")
     print(f"exported  : faiss_vectors.bin ({n_secs} x {dim})")
 
-    vocab_count = export_e5_vocab_bin(
-        TOKENIZER_FILE, ANDROID_AI_ASSETS_DIR / "e5_vocab.bin"
-    )
+    vocab_count = export_e5_vocab_bin(TOKENIZER_FILE, ANDROID_AI_ASSETS_DIR / "e5_vocab.bin")
     print(f"exported  : e5_vocab.bin ({vocab_count} pieces)")
 
     export_ai_rules_bundle(ANDROID_AI_ASSETS_DIR / "ai_rules_bundle.json")

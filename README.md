@@ -83,7 +83,8 @@ Zenith-Venlix/
     ├── index/                        # Prebuilt FAISS + sections metadata (107 leaf sections)
     ├── notebooks/                    # 01_eda_and_vis_profiling.ipynb (EDA & VIS profiling)
     ├── pack/                         # Preserved hackathon starter pack (evaluate.py, baseline/, sample_submission/, download_models.py, PACK_README.md)
-    ├── docs/                         # Core architecture, API, data, handoff & model docs
+    ├── docs/                         # Core architecture, API, data, handoff & model docs ([index](FULL_CODE/docs/README.md))
+    │   ├── ai_usage/                 # Prompt specs & agent rules (BUILD_PROMPTS.md, AGENT_RULES.md)
     │   └── reports/                  # Phase audits, benchmarks & release verification reports
     ├── notes/                        # Source-traceable rule tables, dev logs & sync audits
     ├── scripts/                      # CLI utilities for checks, eval, API export & submission
@@ -223,7 +224,7 @@ The checked-in AI OpenAPI specification is stored at `FULL_CODE/api/openapi.json
 
 ## 11. Windows Installation and Setup
 
-> **Python Version Note:** Full end-to-end AI + Data verification on this machine ran on **Python `3.13.14`** in `.venv` with the official `llama-cpp-python==0.3.19` CPU AVX2 wheel (`py3-none-win_amd64`). Earlier team notes also reference **Python `3.11` (`>= 3.9`)** for the standalone Data Engine and **Python `3.12.6`** in `FULL_CODE/BUILD_PROMPTS.md`.
+> **Python Version Note:** Full end-to-end AI + Data verification on this machine ran on **Python `3.13.14`** in `.venv` with the official `llama-cpp-python==0.3.19` CPU AVX2 wheel (`py3-none-win_amd64`). Earlier team notes also reference **Python `3.11` (`>= 3.9`)** for the standalone Data Engine and **Python `3.12.6`** in [BUILD_PROMPTS.md](FULL_CODE/docs/ai_usage/BUILD_PROMPTS.md).
 
 ### Step 1 — Create/Activate Python Virtual Environment (from project root)
 
@@ -361,6 +362,9 @@ python -m scripts.eval_pipeline_dev
 
 # Verify strict package layout & submission bundle
 python -m scripts.check_h5_package
+
+# Lint & formatting check (excludes pack/, frontend/, index/; allows E501 in api/multilingual_sections.py & ai/danger_rules.py so verbatim protocol quotes and reviewed translations remain one-per-line)
+ruff check FULL_CODE && ruff format --check FULL_CODE
 
 # Prompt 5 split dev runner & format validator
 python -m scripts.run_questions --split dev
@@ -573,7 +577,7 @@ Copy `FULL_CODE/.env.example` to `.env` for local runs. Never commit `.env`, rea
 | `HF_HUB_OFFLINE` / `TRANSFORMERS_OFFLINE` | `1` / `1` | Enforce zero outbound Hugging Face network access |
 
 ### AI Coding Assistants Used
-- **AI Coding Assistants:** **Google Antigravity**, **Anthropic Claude**, and **OpenAI ChatGPT** (architecture diagram image) were used to assist with boilerplate, refactoring, test generation, UI layout, and documentation. All clinical danger rules, VIS logic, and evaluation outputs were verified deterministically against the 9 protocol documents and `FULL_CODE/pack/evaluate.py`.
+- **AI Coding Assistants:** **Google Antigravity**, **Anthropic Claude**, and **OpenAI ChatGPT** (architecture diagram image) were used to assist with boilerplate, refactoring, test generation, UI layout, and documentation. Prompt specs and coding rules are preserved in [AGENT_RULES.md](FULL_CODE/docs/ai_usage/AGENT_RULES.md) and [BUILD_PROMPTS.md](FULL_CODE/docs/ai_usage/BUILD_PROMPTS.md). All clinical danger rules, VIS logic, and evaluation outputs were verified deterministically against the 9 protocol documents and `FULL_CODE/pack/evaluate.py`.
 
 ### Pre-Built Code, Open-Source Libraries & Licences
 

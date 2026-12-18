@@ -25,9 +25,7 @@ def _make_encoder(tokenizer_file, max_len):
     compiled = tok.compile()
     trunc = Truncation(max_length=max_len)
     pad = compiled.token_to_id("<pad>")
-    return (
-        lambda texts: compiled.encode_batch(texts, truncation=trunc, padding=None)
-    ), (pad if pad is not None else 0)
+    return (lambda texts: compiled.encode_batch(texts, truncation=trunc, padding=None)), (pad if pad is not None else 0)
 
 
 class E5Onnx:
@@ -42,14 +40,10 @@ class E5Onnx:
         self._encode, self.pad_id = _make_encoder(tokenizer_file, max_len)
         so = ort.SessionOptions()
         so.intra_op_num_threads = threads
-        self.sess = ort.InferenceSession(
-            str(folder / onnx_file), so, providers=["CPUExecutionProvider"]
-        )
+        self.sess = ort.InferenceSession(str(folder / onnx_file), so, providers=["CPUExecutionProvider"])
         self.input_names = {i.name for i in self.sess.get_inputs()}
         outputs = {o.name: len(o.shape) for o in self.sess.get_outputs()}
-        token_level = [
-            n for n in ("last_hidden_state", "token_embeddings") if n in outputs
-        ]
+        token_level = [n for n in ("last_hidden_state", "token_embeddings") if n in outputs]
         if token_level:
             self.out_name, self.pooled = token_level[0], False
         elif "sentence_embedding" in outputs:

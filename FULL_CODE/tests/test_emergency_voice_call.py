@@ -37,9 +37,7 @@ def test_voice_script_generation_and_missing_fields():
     assert "BP 160/100" in full["script"]
     assert "9876543210" in full["script"]
 
-    minimal = build_emergency_voice_script(
-        VoiceScriptInput(section_ids=["ESC-4.3"], language="english")
-    )
+    minimal = build_emergency_voice_script(VoiceScriptInput(section_ids=["ESC-4.3"], language="english"))
     assert minimal["supported"] is True
     assert "newborn hypothermia or cold baby (ESC-4.3)" in minimal["script"]
     assert "aged" not in minimal["script"]
@@ -76,9 +74,7 @@ def test_voice_script_all_supported_languages(lang, expected_locale, expected_ph
 
 def test_unsupported_language_does_not_silently_fallback_to_english():
     res = build_emergency_voice_script(
-        VoiceScriptInput(
-            village="Amrapur", section_ids=["ESC-2.1"], language="tamil_script"
-        )
+        VoiceScriptInput(village="Amrapur", section_ids=["ESC-2.1"], language="tamil_script")
     )
     assert res["supported"] is False
     assert res["script"] == ""
@@ -132,9 +128,7 @@ def test_mock_provider_full_lifecycle_and_hangup_after_playback(monkeypatch):
     "outcome",
     ["busy", "no_answer", "rejected", "network_failure", "provider_failure"],
 )
-def test_mock_provider_failure_outcomes_never_claim_playback_delivered(
-    monkeypatch, outcome
-):
+def test_mock_provider_failure_outcomes_never_claim_playback_delivered(monkeypatch, outcome):
     monkeypatch.setenv("MEDSHIELD_HOSPITAL_PHONE", "0000000000")
     mgr = EmergencyVoiceCallManager(provider=MockTelephonyProvider(outcome=outcome))
     res = mgr.initiate_call(
@@ -184,9 +178,7 @@ def test_empty_hospital_phone_does_not_dial(monkeypatch):
         mgr.initiate_call(
             request_id="req-missing-phone",
             user_initiated=True,
-            script_input=VoiceScriptInput(
-                village="Sitapahari", section_ids=["ESC-5.2"]
-            ),
+            script_input=VoiceScriptInput(village="Sitapahari", section_ids=["ESC-5.2"]),
         )
     assert mock_prov.calls_started == 0
 

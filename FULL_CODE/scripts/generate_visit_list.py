@@ -13,7 +13,7 @@ import json
 import sys
 from pathlib import Path
 
-from config import ROOT, SUBMISSION_DIR, TODAY_ISO
+from config import PACK_DIR, ROOT, SUBMISSION_DIR, TODAY_ISO
 from data_engine.visit_list import (
     compare_against_dev_truth,
     run_visit_pipeline,
@@ -28,11 +28,7 @@ def generate_production_visit_list(out_dir: Path = SUBMISSION_DIR) -> dict:
 
     # 1. Verify dev truth exact match before publishing
     dev_cmp = compare_against_dev_truth(result.debug_df)
-    if (
-        dev_cmp["exact_match_rate"] != 1.0
-        or dev_cmp["missing_expected_items"]
-        or dev_cmp["unexpected_generated_items"]
-    ):
+    if dev_cmp["exact_match_rate"] != 1.0 or dev_cmp["missing_expected_items"] or dev_cmp["unexpected_generated_items"]:
         raise RuntimeError(f"Refusing to publish: dev-truth check failed: {dev_cmp}")
 
     # 2. Stage to debug_outputs/ and run strict format + evaluate.load_visit_list validation
@@ -49,7 +45,7 @@ def generate_production_visit_list(out_dir: Path = SUBMISSION_DIR) -> dict:
         raise RuntimeError(f"Staged CSV failed format validation: {fmt['errors']}")
 
     # Confirm official evaluate.py's load_visit_list accepts the staged CSV without FormatError
-    sys.path.insert(0, str(ROOT))
+    sys.path.insert(0, str(PACK_DIR))
     import evaluate  # noqa: E402
 
     loaded = evaluate.load_visit_list(stage_csv)
@@ -65,9 +61,7 @@ def generate_production_visit_list(out_dir: Path = SUBMISSION_DIR) -> dict:
         valid_member_ids=set(result.enriched_register["member_id"]),
     )
     if not final_fmt["is_valid"]:
-        raise RuntimeError(
-            f"Final CSV failed post-write validation: {final_fmt['errors']}"
-        )
+        raise RuntimeError(f"Final CSV failed post-write validation: {final_fmt['errors']}")
 
     sha256 = hashlib.sha256(final_csv.read_bytes()).hexdigest()
     return {
@@ -81,9 +75,7 @@ def generate_production_visit_list(out_dir: Path = SUBMISSION_DIR) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="Generate and validate H5_visit_list.csv"
-    )
+    parser = argparse.ArgumentParser(description="Generate and validate H5_visit_list.csv")
     parser.add_argument(
         "--out-dir",
         type=Path,

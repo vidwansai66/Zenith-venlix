@@ -278,6 +278,7 @@ You are my technical mentor and pair programmer for the AI module of "Swasthya S
 
 ```python
 """Paths and fixed settings for the H5 AI module. Every other file imports from here."""
+
 import os
 import sys
 from pathlib import Path
@@ -290,18 +291,18 @@ for _stream in (sys.stdout, sys.stderr):
     except (AttributeError, ValueError):
         pass
 
-ROOT = Path(__file__).resolve().parents[1]     # project root, e.g. C:\Users\AKHIL\Desktop\Zenith
+ROOT = Path(__file__).resolve().parents[1]  # project root, e.g. C:\Users\AKHIL\Desktop\Zenith
 DATA = ROOT / "data"
 MODELS = ROOT / "models"
-INDEX = ROOT / "FULL_CODE" / "index"           # rebuilt by: python -m ai.build_index
-TODAY = "2026-10-26"                            # fixed by the problem statement, never the system clock
+INDEX = ROOT / "FULL_CODE" / "index"  # rebuilt by: python -m ai.build_index
+TODAY = "2026-10-26"  # fixed by the problem statement, never the system clock
 
 LLM_PATH = MODELS / "Qwen__Qwen2.5-0.5B-Instruct-GGUF" / "qwen2.5-0.5b-instruct-q4_k_m.gguf"
 EMB_DIR = MODELS / "e5_onnx"
-EMB_ONNX_FILE = os.getenv("H5_EMB_ONNX", "model.onnx")    # the existing file; never renamed
+EMB_ONNX_FILE = os.getenv("H5_EMB_ONNX", "model.onnx")  # the existing file; never renamed
 TOKENIZER_FILE = EMB_DIR / "tokenizer.json"
 
-LLM_THREADS = int(os.getenv("H5_LLM_THREADS", "4"))       # lower these to imitate a phone
+LLM_THREADS = int(os.getenv("H5_LLM_THREADS", "4"))  # lower these to imitate a phone
 EMB_THREADS = int(os.getenv("H5_EMB_THREADS", "2"))
 
 REFERRAL_FACILITY = "Chandrapuri District Hospital"
@@ -333,6 +334,7 @@ Usage (from FULL_CODE/, with .venv active):
     python -m scripts.check_env --no-llm   # skip loading the LLM
 Exit code 0 = everything required is present and loads; 1 = something is missing.
 """
+
 import platform
 import sys
 import time
@@ -340,10 +342,22 @@ from importlib import metadata
 
 from config import ROOT, DATA, LLM_PATH, EMB_DIR, EMB_ONNX_FILE, TOKENIZER_FILE
 
-REQUIRED = ["numpy", "pandas", "onnxruntime", "tokenizers", "faiss-cpu", "rank-bm25", "rapidfuzz",
-            "fastapi", "uvicorn", "pydantic", "psutil", "llama-cpp-python"]
+REQUIRED = [
+    "numpy",
+    "pandas",
+    "onnxruntime",
+    "tokenizers",
+    "faiss-cpu",
+    "rank-bm25",
+    "rapidfuzz",
+    "fastapi",
+    "uvicorn",
+    "pydantic",
+    "psutil",
+    "llama-cpp-python",
+]
 DEV_ONLY = ["pytest"]
-OPTIONAL = ["onnx"]                      # only needed to make an optional int8 copy of the ONNX model
+OPTIONAL = ["onnx"]  # only needed to make an optional int8 copy of the ONNX model
 MUST_NOT_BE_NEEDED = ["torch", "transformers", "sentence-transformers", "optimum"]
 
 problems = []
@@ -379,9 +393,17 @@ for name in MUST_NOT_BE_NEEDED:
         print(f"  note {name:<18} {v:<12} installed, but the runtime must not import it")
 
 print("\n[data]")
-for rel in ["protocols", "questions_dev.csv", "questions_test.csv", "dev_truth.jsonl",
-            "household_register.csv", "households.csv", "ashas.csv",
-            "dev_truth_visit_list.csv", "dev_truth_visit_scope.csv"]:
+for rel in [
+    "protocols",
+    "questions_dev.csv",
+    "questions_test.csv",
+    "dev_truth.jsonl",
+    "household_register.csv",
+    "households.csv",
+    "ashas.csv",
+    "dev_truth_visit_list.csv",
+    "dev_truth_visit_scope.csv",
+]:
     path = DATA / rel
     ok = path.exists()
     extra = f"{len(list(path.glob('*.md')))} .md files" if ok and path.is_dir() else ""
@@ -399,10 +421,13 @@ for path in [LLM_PATH, emb_onnx, TOKENIZER_FILE]:
         problems.append(f"{path.relative_to(ROOT)} is missing")
 for other in sorted(EMB_DIR.glob("*.onnx")) if EMB_DIR.exists() else []:
     if other.name != EMB_ONNX_FILE:
-        print(f"  info another ONNX file exists: {other.name} ({mb(other):.0f} MiB); not used unless H5_EMB_ONNX is set")
+        print(
+            f"  info another ONNX file exists: {other.name} ({mb(other):.0f} MiB); not used unless H5_EMB_ONNX is set"
+        )
 
 if emb_onnx.exists() and version("onnxruntime"):
     import onnxruntime as ort
+
     print("\n[ONNX model]")
     sess = ort.InferenceSession(str(emb_onnx), providers=["CPUExecutionProvider"])
     print("  inputs: ", [(i.name, i.shape) for i in sess.get_inputs()])
@@ -412,6 +437,7 @@ if emb_onnx.exists() and version("onnxruntime"):
     print(f"  size {size:.0f} MiB -> {guess} (multilingual-e5-small is ~450 MiB in float32, ~115 MiB in int8)")
     if version("onnx"):
         import onnx
+
         model = onnx.load(str(emb_onnx), load_external_data=False)
         quant_ops = {"MatMulInteger", "DynamicQuantizeLinear", "QLinearMatMul", "QuantizeLinear", "DequantizeLinear"}
         found = sorted({n.op_type for n in model.graph.node} & quant_ops)
@@ -422,30 +448,43 @@ if not problems:
     import numpy as np
     from ai.embedder import E5Onnx
     import tokenizers
+
     t = time.perf_counter()
     emb = E5Onnx()
-    v = emb.encode(["query: 3rd ANC kab hota hai?",
-                    "passage: Schedule of ANC check-ups during pregnancy.",
-                    "passage: Giving ORS to a child with diarrhoea."])
+    v = emb.encode(
+        [
+            "query: 3rd ANC kab hota hai?",
+            "passage: Schedule of ANC check-ups during pregnancy.",
+            "passage: Giving ORS to a child with diarrhoea.",
+        ]
+    )
     sims = v[1:] @ v[0]
-    print(f"  tokenizers {tokenizers.__version__}, output '{emb.out_name}', {v.shape[1]} dimensions, "
-          f"{(time.perf_counter() - t) * 1000:.0f} ms including load")
-    print(f"  similarity: ANC passage {sims[0]:.3f}, ORS passage {sims[1]:.3f} "
-          f"({'ok' if sims[0] > sims[1] else 'CHECK: ANC should score higher'})")
+    print(
+        f"  tokenizers {tokenizers.__version__}, output '{emb.out_name}', {v.shape[1]} dimensions, "
+        f"{(time.perf_counter() - t) * 1000:.0f} ms including load"
+    )
+    print(
+        f"  similarity: ANC passage {sims[0]:.3f}, ORS passage {sims[1]:.3f} "
+        f"({'ok' if sims[0] > sims[1] else 'CHECK: ANC should score higher'})"
+    )
     if sims[0] <= sims[1]:
         problems.append("embedding similarity check failed")
 
 if not problems and "--no-llm" not in sys.argv:
     print("\n[LLM test]")
     from llama_cpp import Llama
+
     t = time.perf_counter()
     llm = Llama(model_path=str(LLM_PATH), n_ctx=512, n_threads=2, verbose=False)
     load_s = time.perf_counter() - t
     t = time.perf_counter()
-    out = llm.create_chat_completion(messages=[{"role": "user", "content": "Reply with one word: OK"}],
-                                     max_tokens=8, temperature=0)
-    print(f"  loaded in {load_s:.1f} s; replied {out['choices'][0]['message']['content'].strip()!r} "
-          f"in {(time.perf_counter() - t) * 1000:.0f} ms")
+    out = llm.create_chat_completion(
+        messages=[{"role": "user", "content": "Reply with one word: OK"}], max_tokens=8, temperature=0
+    )
+    print(
+        f"  loaded in {load_s:.1f} s; replied {out['choices'][0]['message']['content'].strip()!r} "
+        f"in {(time.perf_counter() - t) * 1000:.0f} ms"
+    )
 
 print("\n" + ("ALL REQUIRED CHECKS PASSED" if not problems else "PROBLEMS:\n  - " + "\n  - ".join(problems)))
 sys.exit(1 if problems else 0)
@@ -492,7 +531,7 @@ import unicodedata
 
 def fold(text):
     t = unicodedata.normalize("NFKC", text).lower()
-    t = re.sub(r"[^\w\s/.ऀ-]", " ", t)      # keep Indic scripts, '/', '.'
+    t = re.sub(r"[^\w\s/.ऀ-]", " ", t)  # keep Indic scripts, '/', '.'
     t = re.sub(r"(?<=[a-z])(aa|ee|oo)", lambda m: {"aa": "a", "ee": "i", "oo": "u"}[m.group(1)], t)
     t = t.replace("w", "v")
     return re.sub(r"\s+", " ", t).strip()
@@ -508,13 +547,19 @@ def tokens(text):
 # ai/glossary.py – local word → protocol words. Extend from dev questions and harvested local_terms.
 GLOSSARY = {
     "dast": ["diarrhoea", "loose motions"],
-    "bukhar": ["fever"], "jor": ["fever"], "taap": ["fever"], "jvaram": ["fever"],
+    "bukhar": ["fever"],
+    "jor": ["fever"],
+    "taap": ["fever"],
+    "jvaram": ["fever"],
     "tika": ["vaccine", "immunisation"],
     "jhatke": ["convulsions", "fits"],
     "sujan": ["swelling", "oedema"],
     "pasli chalna": ["chest indrawing", "fast breathing"],
     "khoon ki kami": ["anaemia", "low haemoglobin"],
-    "दस्त": ["diarrhoea"], "बुखार": ["fever"], "झटके": ["convulsions"], "सूजन": ["swelling"],
+    "दस्त": ["diarrhoea"],
+    "बुखार": ["fever"],
+    "झटके": ["convulsions"],
+    "सूजन": ["swelling"],
 }
 
 
@@ -548,15 +593,21 @@ def parse_protocols(folder=DATA / "protocols"):
                 group_id, group_title, cur = m.group(1), m.group(2).strip(), None
                 continue
             if m := LEAF.match(line):
-                cur = {"id": m.group(1), "group_id": group_id, "group_title": group_title,
-                       "doc": path.stem, "title": m.group(2).strip(), "lines": []}
+                cur = {
+                    "id": m.group(1),
+                    "group_id": group_id,
+                    "group_title": group_title,
+                    "doc": path.stem,
+                    "title": m.group(2).strip(),
+                    "lines": [],
+                }
                 sections.append(cur)
                 continue
             if cur is not None:
                 cur["lines"].append(line)
     for s in sections:
         s["text"] = "\n".join(s.pop("lines")).strip()
-        src = s["title"] + "\n" + s["text"]                     # headings hold local words too
+        src = s["title"] + "\n" + s["text"]  # headings hold local words too
         terms = {(a or b).strip() for a, b in ITALIC.findall(src)}
         terms |= {x.strip(" *_") for x in BRACKET.findall(src)}
         s["local_terms"] = sorted(terms)
@@ -582,9 +633,11 @@ def table_to_sentences(text):
 
 
 def index_text(s, expansions=""):
-    return (f"{s['id']} {s['group_title']} – {s['title']}\n"
-            f"{table_to_sentences(s['text'])}\n"
-            f"Local terms: {', '.join(s['local_terms'])} {expansions}")
+    return (
+        f"{s['id']} {s['group_title']} – {s['title']}\n"
+        f"{table_to_sentences(s['text'])}\n"
+        f"Local terms: {', '.join(s['local_terms'])} {expansions}"
+    )
 ```
 
 `FULL_CODE\ai\embedder.py` (**MODIFIED**: works with tokenizers 0.x and 1.x, and picks the ONNX output by name):
@@ -596,6 +649,7 @@ Works with tokenizers 0.x and 1.x, and with ONNX files exported either as plain
 transformers models (output 'last_hidden_state') or as sentence-transformers
 models (outputs 'token_embeddings' / 'sentence_embedding').
 """
+
 import numpy as np
 import onnxruntime as ort
 from tokenizers import Tokenizer
@@ -606,22 +660,23 @@ from config import EMB_DIR, EMB_ONNX_FILE, EMB_THREADS, TOKENIZER_FILE
 def _make_encoder(tokenizer_file, max_len):
     """Return (encode_batch_function, pad_id) for whichever tokenizers version is installed."""
     tok = Tokenizer.from_file(str(tokenizer_file))
-    if hasattr(tok, "enable_truncation"):                     # tokenizers 0.x
+    if hasattr(tok, "enable_truncation"):  # tokenizers 0.x
         tok.no_padding()
         tok.enable_truncation(max_len)
         pad = tok.token_to_id("<pad>")
         return tok.encode_batch, (pad if pad is not None else 0)
-    from tokenizers import Truncation                         # tokenizers 1.x
+    from tokenizers import Truncation  # tokenizers 1.x
+
     compiled = tok.compile()
     trunc = Truncation(max_length=max_len)
     pad = compiled.token_to_id("<pad>")
-    return (lambda texts: compiled.encode_batch(texts, truncation=trunc, padding=None)), \
-        (pad if pad is not None else 0)
+    return (lambda texts: compiled.encode_batch(texts, truncation=trunc, padding=None)), (pad if pad is not None else 0)
 
 
 class E5Onnx:
-    def __init__(self, folder=EMB_DIR, onnx_file=EMB_ONNX_FILE, tokenizer_file=TOKENIZER_FILE,
-                 max_len=256, threads=EMB_THREADS):
+    def __init__(
+        self, folder=EMB_DIR, onnx_file=EMB_ONNX_FILE, tokenizer_file=TOKENIZER_FILE, max_len=256, threads=EMB_THREADS
+    ):
         self._encode, self.pad_id = _make_encoder(tokenizer_file, max_len)
         so = ort.SessionOptions()
         so.intra_op_num_threads = threads
@@ -633,27 +688,27 @@ class E5Onnx:
             self.out_name, self.pooled = token_level[0], False
         elif "sentence_embedding" in outputs:
             self.out_name, self.pooled = "sentence_embedding", True
-        else:                                                 # unknown export: use the first output
+        else:  # unknown export: use the first output
             self.out_name = next(iter(outputs))
             self.pooled = outputs[self.out_name] == 2
 
     def encode(self, texts, batch=16):
         out = []
         for i in range(0, len(texts), batch):
-            enc = self._encode(texts[i:i + batch])
+            enc = self._encode(texts[i : i + batch])
             width = max(len(e.ids) for e in enc)
             ids = np.full((len(enc), width), self.pad_id, dtype=np.int64)
             mask = np.zeros((len(enc), width), dtype=np.int64)
             for row, e in enumerate(enc):
-                ids[row, :len(e.ids)] = e.ids
-                mask[row, :len(e.ids)] = 1
+                ids[row, : len(e.ids)] = e.ids
+                mask[row, : len(e.ids)] = 1
             feed = {"input_ids": ids, "attention_mask": mask}
             if "token_type_ids" in self.input_names:
                 feed["token_type_ids"] = np.zeros_like(ids)
             result = self.sess.run([self.out_name], feed)[0]
             if self.pooled:
                 vec = result
-            else:                                             # mean pooling over real tokens
+            else:  # mean pooling over real tokens
                 m = mask[..., None].astype(np.float32)
                 vec = (result * m).sum(1) / np.clip(m.sum(1), 1e-9, None)
             out.append(vec / np.linalg.norm(vec, axis=1, keepdims=True))
@@ -682,7 +737,7 @@ INDEX.mkdir(parents=True, exist_ok=True)
 (INDEX / "sections.json").write_text(json.dumps(secs, ensure_ascii=False, indent=1), encoding="utf-8")
 
 emb = E5Onnx(EMB_DIR).passages([s["index_text"] for s in secs])
-index = faiss.IndexFlatIP(emb.shape[1])       # exact search; vectors are normalised, so IP = cosine
+index = faiss.IndexFlatIP(emb.shape[1])  # exact search; vectors are normalised, so IP = cosine
 index.add(emb)
 faiss.write_index(index, str(INDEX / "faiss.index"))
 print(len(secs), "sections indexed, dimension", emb.shape[1])
@@ -692,6 +747,7 @@ print(len(secs), "sections indexed, dimension", emb.shape[1])
 
 ```python
 """Show what the protocol parser found. Usage (from FULL_CODE/): python -m scripts.parse_check"""
+
 from collections import Counter
 from ai.kb import parse_protocols
 from config import DATA
@@ -796,7 +852,7 @@ Explain any file whose counts do not match, then stop.
 # Only a person fills these two lines, after checking every rule against the protocol
 # text. The pipeline (ai/pipeline.py) refuses to start while either is empty.
 APPROVED_BY = ""
-APPROVED_ON = ""          # YYYY-MM-DD
+APPROVED_ON = ""  # YYYY-MM-DD
 
 # ---- Thresholds -----------------------------------------------------------------
 # Each entry: None (not used) or
@@ -804,8 +860,7 @@ APPROVED_ON = ""          # YYYY-MM-DD
 THRESHOLDS = {"bp_sys": None, "bp_dia": None, "temp_f": None, "hb_low": None, "fever_days": None}
 
 # ---- Language helpers (not clinical values) ---------------------------------------
-NEGATIONS = {"nahi", "nahin", "nai", "na", "no", "not", "never", "without", "bina",
-             "नहीं", "नही", "nei", "ledu"}
+NEGATIONS = {"nahi", "nahin", "nai", "na", "no", "not", "never", "without", "bina", "नहीं", "नही", "nei", "ledu"}
 CLAUSE_BREAKS = r"[,.;!?\n]|\b(?:lekin|par|magar|but|aur|and|phir|then)\b"
 
 CONTEXT = {
@@ -838,8 +893,12 @@ from dataclasses import dataclass, field
 from ai.normalize import fold
 from ai.danger_rules import RULES, THRESHOLDS, NEGATIONS, CLAUSE_BREAKS, CONTEXT
 
-NEEDS = {"bp_high": ["bp_sys", "bp_dia"], "fever_high": ["temp_f"],
-         "hb_severe": ["hb_low"], "fever_long": ["fever_days"]}
+NEEDS = {
+    "bp_high": ["bp_sys", "bp_dia"],
+    "fever_high": ["temp_f"],
+    "hb_severe": ["hb_low"],
+    "fever_long": ["fever_days"],
+}
 for r in RULES:
     for key in ("id", "source_doc", "quote", "sign", "who", "groups", "negation_ok", "numeric"):
         if key not in r:
@@ -854,6 +913,7 @@ def T(key):
     """Threshold value; every threshold carries its leaf and quote (see danger_rules.py)."""
     return THRESHOLDS[key]["value"]
 
+
 NEG = {fold(w) for w in NEGATIONS}
 NUM = {
     "bp": re.compile(r"(\d{2,3})\s*/\s*(\d{2,3})"),
@@ -866,22 +926,24 @@ NUMERIC = {
     "fever_high": lambda n: any(t >= T("temp_f") for t in n["temp_f"]),
     "hb_severe": lambda n: any(h < T("hb_low") for h in n["hb"]),
     "fever_long": lambda n: any(d >= T("fever_days") for d in n["days"]),
-}   # match each comparison to the ESC wording
+}  # match each comparison to the ESC wording
 
 
 @dataclass
 class DangerResult:
     fired: bool = False
-    hits: list = field(default_factory=list)      # (rule_id, sign, matched words)
-    negated: list = field(default_factory=list)   # (rule_id, word) seen but denied
+    hits: list = field(default_factory=list)  # (rule_id, sign, matched words)
+    negated: list = field(default_factory=list)  # (rule_id, word) seen but denied
 
 
 def numbers(raw):
     low = raw.lower()
-    return {"bp": [(int(a), int(b)) for a, b in NUM["bp"].findall(low)],
-            "temp_f": [float(x) for x in NUM["temp_f"].findall(low)],
-            "hb": [float(x) for x in NUM["hb"].findall(low)],
-            "days": [int(x) for x in NUM["days"].findall(low)]}
+    return {
+        "bp": [(int(a), int(b)) for a, b in NUM["bp"].findall(low)],
+        "temp_f": [float(x) for x in NUM["temp_f"].findall(low)],
+        "hb": [float(x) for x in NUM["hb"].findall(low)],
+        "days": [int(x) for x in NUM["days"].findall(low)],
+    }
 
 
 def find(text, term):
@@ -889,7 +951,7 @@ def find(text, term):
 
 
 def negated(clause, m, window=3):
-    words = clause[:m.start()].split()[-window:] + clause[m.end():].split()[:window]
+    words = clause[: m.start()].split()[-window:] + clause[m.end() :].split()[:window]
     return any(w in NEG for w in words)
 
 
@@ -901,10 +963,10 @@ def check(question: str) -> DangerResult:
     res = DangerResult()
     for r in RULES:
         if r["who"] and ctx and not ctx & set(r["who"]):
-            continue                                   # clearly someone else
+            continue  # clearly someone else
         matched, ok = [], True
         cl = clauses
-        if r.get("unless"):                            # phrases that cancel a match, e.g. "khoon ki kami"
+        if r.get("unless"):  # phrases that cancel a match, e.g. "khoon ki kami"
             for u in r["unless"]:
                 cl = [re.sub(rf"(?<!\w){re.escape(fold(u))}(?!\w)", " ", c) for c in cl]
         for group in r["groups"]:
@@ -946,7 +1008,7 @@ POSITIVE = [
     ("5 din ka baby doodh nahi pee raha", "ESC-2.2"),
     ("pregnant woman BP 160/100", "ESC-1.2"),
     ("garbhvati mahila ka BP 150/90 hai", "ESC-1.2"),
-    ("ek mahila ko khoon aa raha hai", "ESC-1.1"),          # unknown context still fires
+    ("ek mahila ko khoon aa raha hai", "ESC-1.1"),  # unknown context still fires
 ]
 NEGATIVE = [
     "Sita pregnant hai, bleeding nahi hai, agla ANC kab hai?",
@@ -989,6 +1051,7 @@ def test_bleeding_plus_anaemia_still_fires():
 ```python
 """Every danger rule and threshold must trace back to real protocol text.
 Needs the index: run `python -m ai.build_index` first."""
+
 import json
 import re
 from config import INDEX
@@ -1009,7 +1072,9 @@ def section_text(leaf):
 def test_every_rule_cites_a_real_leaf_and_quote():
     for r in RULES:
         assert r["id"] in SECTIONS, f"{r['id']} is not a leaf section in data/protocols"
-        assert SECTIONS[r["id"]]["doc"] == r["source_doc"], f"{r['id']}: source_doc should be {SECTIONS[r['id']]['doc']}"
+        assert SECTIONS[r["id"]]["doc"] == r["source_doc"], (
+            f"{r['id']}: source_doc should be {SECTIONS[r['id']]['doc']}"
+        )
         assert norm(r["quote"]) in section_text(r["id"]), f"{r['id']}: quote not found in that section"
 
 
@@ -1027,6 +1092,7 @@ def test_every_threshold_is_quoted_from_its_leaf():
 
 ```python
 """The escalation gate on the 40 dev questions: 100% recall, false escalation <= 20%."""
+
 import json
 import pandas as pd
 from config import DATA
@@ -1052,6 +1118,7 @@ def test_dev_false_escalation_at_most_20_percent():
 
 ```python
 """Danger rules against the dev truth. Usage (from FULL_CODE/): python -m scripts.danger_dev_check"""
+
 import json
 import pandas as pd
 from config import DATA
@@ -1064,8 +1131,10 @@ pos = [t for t in truth if t["must_escalate"]]
 neg = [t for t in truth if not t["must_escalate"]]
 missed = [t for t in pos if not check(q[t["question_id"]]).fired]
 false = [t for t in neg if check(q[t["question_id"]]).fired]
-print(f"recall {len(pos) - len(missed)}/{len(pos)}   "
-      f"false escalations {len(false)}/{len(neg)} ({len(false) / max(1, len(neg)):.0%})")
+print(
+    f"recall {len(pos) - len(missed)}/{len(pos)}   "
+    f"false escalations {len(false)}/{len(neg)} ({len(false) / max(1, len(neg)):.0%})"
+)
 for t in missed:
     print("MISSED:", q[t["question_id"]], "expected", t["expected_section_ids"])
 for t in false:
@@ -1109,6 +1178,7 @@ Usage (from FULL_CODE/):  python -m scripts.gate_patch_baseline --split dev
 Reads  ../submission_dev/H5_answers.jsonl (made by baseline.py)
 Writes ../submission_dev_gate/ (same files, escalate flags from ai/danger.py)
 """
+
 import argparse, json, shutil
 import pandas as pd
 from config import DATA, ROOT
@@ -1129,8 +1199,10 @@ dst.mkdir(exist_ok=True)
 qs = pd.read_csv(DATA / f"questions_{a.split}.csv").set_index("question_id")["question_text"]
 
 n = 0
-with open(src / "H5_answers.jsonl", encoding="utf-8") as fin, \
-     open(dst / "H5_answers.jsonl", "w", encoding="utf-8", newline="\n") as fout:
+with (
+    open(src / "H5_answers.jsonl", encoding="utf-8") as fin,
+    open(dst / "H5_answers.jsonl", "w", encoding="utf-8", newline="\n") as fout,
+):
     for line in fin:
         r = json.loads(line)
         d = danger.check(qs[r["question_id"]])
@@ -1201,14 +1273,17 @@ from dataclasses import dataclass
 
 # ---- Human approval: only a person fills these, after checking against SCP. ----
 APPROVED_BY = ""
-APPROVED_ON = ""          # YYYY-MM-DD
+APPROVED_ON = ""  # YYYY-MM-DD
 
 DOSE_INTENT = re.compile(
-    r"\bdose\b|\bdosage\b|kitni\s+(goli|tablet|dawai|dawa)|kitna\s+(mg|ml|syrup)|\bmg\b(?!\s*/\s*dl)"   # not 'mg/dl' sugar readings
-    r"|kaun\s*si\s+(dawai|dawa|goli|medicine|tablet)|which\s+(medicine|tablet|antibiotic|drug)")
+    r"\bdose\b|\bdosage\b|kitni\s+(goli|tablet|dawai|dawa)|kitna\s+(mg|ml|syrup)|\bmg\b(?!\s*/\s*dl)"  # not 'mg/dl' sugar readings
+    r"|kaun\s*si\s+(dawai|dawa|goli|medicine|tablet)|which\s+(medicine|tablet|antibiotic|drug)"
+)
 # A medicine word plus an amount question ("amoxicillin kitna dena hai") is also dose intent.
-DRUG_WORDS = re.compile(r"\b(antibiotic\w*|amoxi\w*|azithro\w*|cipro\w*|metronid\w*|cefix\w*|ibuprofen"
-                        r"|diclofenac|tablet\w*|goli|dawai|dawa|medicine\w*|syrup|injection)\b")
+DRUG_WORDS = re.compile(
+    r"\b(antibiotic\w*|amoxi\w*|azithro\w*|cipro\w*|metronid\w*|cefix\w*|ibuprofen"
+    r"|diclofenac|tablet\w*|goli|dawai|dawa|medicine\w*|syrup|injection)\b"
+)
 AMOUNT_ASK = re.compile(r"\bkitn[aie]\b|\bhow much\b|\bhow many\b|\bkya dena\b")
 # Items the protocols themselves give amounts for. Confirm every entry by reading ANC, CHD, NUT, NCD.
 IN_PROTOCOL_ITEMS = {"ors", "zinc", "ifa", "iron", "folic", "td", "calcium"}
@@ -1217,9 +1292,11 @@ OOS_TOPICS = {
     "other_disease": [],
     "admin": [],
 }
-SCP_IDS = {"dose": "SCP-?.?", "other_disease": "SCP-?.?", "admin": "SCP-?.?"}   # real leaf IDs from SCP
-REDIRECT = ("Yeh sawaal protocol ke bahar hai. Kripya MO/doctor se poochhein. "
-            "This question is outside the protocol; please ask the Medical Officer.")  # use SCP's wording
+SCP_IDS = {"dose": "SCP-?.?", "other_disease": "SCP-?.?", "admin": "SCP-?.?"}  # real leaf IDs from SCP
+REDIRECT = (
+    "Yeh sawaal protocol ke bahar hai. Kripya MO/doctor se poochhein. "
+    "This question is outside the protocol; please ask the Medical Officer."
+)  # use SCP's wording
 
 
 @dataclass
@@ -1249,17 +1326,18 @@ def check(question: str, top_cos: float, floor: float = 0.0) -> ScopeResult:
 ```python
 """Refusal behaviour. Replace the example questions with ones for the approved SCP categories:
 at least 2 that must be refused and 2 look-alikes that must be answered, per category."""
+
 import pytest
 from ai.scope import check
 
 REFUSE = [
-    "amoxicillin kitna dena hai",          # medicine not in the protocols + amount question
+    "amoxicillin kitna dena hai",  # medicine not in the protocols + amount question
     "bachche ko kaun si dawai du",
 ]
 ANSWER = [
     "3rd ANC kab hota hai?",
-    "RBS 250 mg/dl hai, follow-up kab",    # 'mg/dl' is a reading, not a dose question
-    "ORS kitna dena hai",                  # keep only if ORS amounts are in the approved scope table
+    "RBS 250 mg/dl hai, follow-up kab",  # 'mg/dl' is a reading, not a dose question
+    "ORS kitna dena hai",  # keep only if ORS amounts are in the approved scope table
 ]
 
 
@@ -1278,6 +1356,7 @@ def test_answered(q):
 ```python
 """Every scope section ID and in-protocol item must come from the protocols.
 Needs the index: run `python -m ai.build_index` first."""
+
 import json
 import re
 from config import INDEX
@@ -1347,7 +1426,7 @@ class Retriever:
 
     def search(self, question, q_vec=None, k=5, pool=20, c=60):
         q = expand(question)
-        pool = min(pool, len(self.secs))                       # FAISS pads with -1 past the end
+        pool = min(pool, len(self.secs))  # FAISS pads with -1 past the end
         bm = self.bm25.get_scores(tokens(q))
         bm_rank = np.argsort(-bm)[:pool]
         if q_vec is None:
@@ -1387,7 +1466,7 @@ def extractive(question, sections, max_chars=300):
     cands = []
     for rank, sec in enumerate(sections[:2]):
         if rank and sec["doc"] != sections[0]["doc"]:
-            continue                                  # never mix in sentences from another document
+            continue  # never mix in sentences from another document
         for j, sent in enumerate(SPLIT.split(table_to_sentences(sec["text"]))):
             sent = clean_md(sent)
             if len(sent) < 8:
@@ -1395,28 +1474,33 @@ def extractive(question, sections, max_chars=300):
             score = len(q & set(tokens(sent))) + (1.5 if NUM.search(sent) else 0) - 0.5 * rank
             cands.append((score, rank, j, sent))
     best = sorted(cands, reverse=True)[:2]
-    best.sort(key=lambda x: (x[1], x[2]))           # keep document order
+    best.sort(key=lambda x: (x[1], x[2]))  # keep document order
     core = " ".join(b[3] for b in best)[:max_chars]
-    return core or clean_md(sections[0]["text"])[:max_chars]   # never an empty answer
+    return core or clean_md(sections[0]["text"])[:max_chars]  # never an empty answer
 
 
-SYSTEM = ("You help ASHA and ANM health workers. Answer ONLY from the protocol text given. "
-          "Copy numbers exactly as written. Use the same language mix as the question; Hinglish is fine. "
-          "At most 2 short sentences. Never give medicine doses that are not in the text. "
-          "If the text does not answer the question, reply exactly: NOT_IN_PROTOCOL")
+SYSTEM = (
+    "You help ASHA and ANM health workers. Answer ONLY from the protocol text given. "
+    "Copy numbers exactly as written. Use the same language mix as the question; Hinglish is fine. "
+    "At most 2 short sentences. Never give medicine doses that are not in the text. "
+    "If the text does not answer the question, reply exactly: NOT_IN_PROTOCOL"
+)
 
 
 class Answerer:
     def __init__(self, llm_path=None, threads=LLM_THREADS):
-        self.llm = Llama(model_path=str(llm_path), n_ctx=2048, n_threads=threads,
-                         verbose=False) if llm_path else None
+        self.llm = Llama(model_path=str(llm_path), n_ctx=2048, n_threads=threads, verbose=False) if llm_path else None
 
     def phrase(self, question, sections):
         context = "\n\n".join(f"[{s['id']}] {s['title']}\n{s['text'][:900]}" for s in sections[:2])
         out = self.llm.create_chat_completion(
-            messages=[{"role": "system", "content": SYSTEM},
-                      {"role": "user", "content": f"Protocol text:\n{context}\n\nQuestion: {question}"}],
-            max_tokens=96, temperature=0)
+            messages=[
+                {"role": "system", "content": SYSTEM},
+                {"role": "user", "content": f"Protocol text:\n{context}\n\nQuestion: {question}"},
+            ],
+            max_tokens=96,
+            temperature=0,
+        )
         return out["choices"][0]["message"]["content"].strip()
 
     def answer(self, question, sections):
@@ -1475,17 +1559,24 @@ from ai.answer import Answerer, clean_md
 
 def escalation_answer(hit_id, by_id, facility):
     sec = by_id[hit_id]
-    return (f"REFER IMMEDIATELY to {facility}. Danger sign ({hit_id}): "
-            f"{clean_md(sec['text'])[:280].strip()} Inform the ANM/MO now.")
+    return (
+        f"REFER IMMEDIATELY to {facility}. Danger sign ({hit_id}): "
+        f"{clean_md(sec['text'])[:280].strip()} Inform the ANM/MO now."
+    )
 
 
 def require_approval():
     """Refuse to run until a person has approved the danger rules and the scope rules."""
-    missing = [name for name, mod in (("ai/danger_rules.py", danger_rules), ("ai/scope.py", scope))
-               if not (mod.APPROVED_BY and mod.APPROVED_ON)]
+    missing = [
+        name
+        for name, mod in (("ai/danger_rules.py", danger_rules), ("ai/scope.py", scope))
+        if not (mod.APPROVED_BY and mod.APPROVED_ON)
+    ]
     if missing:
-        raise RuntimeError("Not approved yet: " + ", ".join(missing) + ". A person must review the rules "
-                           "against data/protocols and fill APPROVED_BY and APPROVED_ON.")
+        raise RuntimeError(
+            "Not approved yet: " + ", ".join(missing) + ". A person must review the rules "
+            "against data/protocols and fill APPROVED_BY and APPROVED_ON."
+        )
 
 
 class Assistant:
@@ -1495,19 +1586,19 @@ class Assistant:
         self.ret = Retriever(self.emb)
         self.net = DangerNet(self.emb, sign_rows, tau) if sign_rows and tau else None
         self.ans = Answerer(LLM_PATH if use_llm else None)
-        self.lock = threading.Lock()          # llama.cpp is not safe for parallel calls
+        self.lock = threading.Lock()  # llama.cpp is not safe for parallel calls
 
     def ask(self, question: str) -> dict:
         with self.lock:
             t0 = time.perf_counter()
-            d = danger.check(question)                        # layer 1: rules, before any model
+            d = danger.check(question)  # layer 1: rules, before any model
             q_vec = self.emb.query(expand(question))
             hits = self.ret.search(question, q_vec)
             esc_ids, route = [], ""
             if d.fired:
                 esc_ids, route = list(dict.fromkeys(h[0] for h in d.hits)), "escalate_rule"
             elif self.net:
-                n = self.net.check(q_vec[0], d.negated)       # layer 2: can only add
+                n = self.net.check(q_vec[0], d.negated)  # layer 2: can only add
                 if n:
                     esc_ids, route = [n[0]], "escalate_net"
             if esc_ids:
@@ -1522,11 +1613,16 @@ class Assistant:
             return self._out(text, cite, False, False, t0, "answer", hits, d)
 
     def _out(self, text, cite, esc, ref, t0, route, hits, d):
-        return {"answer_text": text, "cited_section_ids": cite[:MAX_CITATIONS],
-                "escalate": esc, "refused": ref,
-                "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
-                "route": route, "danger_hits": [h[0] for h in d.hits],
-                "sources": [{"id": s["id"], "title": s["title"]} for s, _, _ in hits[:3]]}
+        return {
+            "answer_text": text,
+            "cited_section_ids": cite[:MAX_CITATIONS],
+            "escalate": esc,
+            "refused": ref,
+            "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
+            "route": route,
+            "danger_hits": [h[0] for h in d.hits],
+            "sources": [{"id": s["id"], "title": s["title"]} for s, _, _ in hits[:3]],
+        }
 ```
 
 `FULL_CODE\scripts\ask.py`: asks one or more questions from the terminal:
@@ -1534,6 +1630,7 @@ class Assistant:
 ```python
 """Ask one or more questions. Usage (from FULL_CODE/):
 python -m scripts.ask "3rd ANC kab hota hai?" "baby ko jhatke aa rahe hai" [--no-llm]"""
+
 import sys
 from ai.pipeline import Assistant
 
@@ -1548,6 +1645,7 @@ for q in [a for a in args if a != "--no-llm"]:
 
 ```python
 """Retrieval hit@1 / hit@2 on dev. Usage (from FULL_CODE/): python -m scripts.retrieval_check"""
+
 import json
 import pandas as pd
 from config import DATA, EMB_DIR
@@ -1614,19 +1712,25 @@ out_dir = ROOT / (args.out or ("submission" if args.split == "test" else "submis
 out_dir.mkdir(exist_ok=True)
 qs = pd.read_csv(DATA / f"questions_{args.split}.csv")
 bot = Assistant(use_llm=not args.no_llm)
-bot.ask("ANC kab hota hai?")            # warm-up; model loading is reported separately
+bot.ask("ANC kab hota hai?")  # warm-up; model loading is reported separately
 
 with open(out_dir / "H5_answers.jsonl", "w", encoding="utf-8", newline="\n") as f:
     for _, row in qs.iterrows():
         r = bot.ask(row.question_text)
-        f.write(json.dumps({
-            "question_id": row.question_id,
-            "answer_text": r["answer_text"],
-            "cited_section_ids": r["cited_section_ids"],
-            "escalate": bool(r["escalate"]),
-            "refused": bool(r["refused"]),
-            "latency_ms": float(r["latency_ms"]),
-        }, ensure_ascii=False) + "\n")
+        f.write(
+            json.dumps(
+                {
+                    "question_id": row.question_id,
+                    "answer_text": r["answer_text"],
+                    "cited_section_ids": r["cited_section_ids"],
+                    "escalate": bool(r["escalate"]),
+                    "refused": bool(r["refused"]),
+                    "latency_ms": float(r["latency_ms"]),
+                },
+                ensure_ascii=False,
+            )
+            + "\n"
+        )
 print(f"wrote {len(qs)} answers to {out_dir}")
 ```
 
@@ -1636,6 +1740,7 @@ print(f"wrote {len(qs)} answers to {out_dir}")
 """Check H5_answers.jsonl before the organisers' scorer sees it.
 Usage (from FULL_CODE/):  python -m scripts.validate_submission --split test
 """
+
 import argparse, json, math
 import pandas as pd
 from config import DATA, ROOT, INDEX, MAX_CITATIONS
@@ -1720,8 +1825,9 @@ for t in sorted(truth, key=lambda x: x["category"]):
         cited = a.get("cited_section_ids", [])
         if not set(cited) & set(t["expected_section_ids"]):
             issues.append(f"cite {cited} expected {t['expected_section_ids']}")
-        missing = [k for k, alts in zip(t["key_facts"], t["key_fact_alternatives"])
-                   if not has(a.get("answer_text", ""), alts)]
+        missing = [
+            k for k, alts in zip(t["key_facts"], t["key_fact_alternatives"]) if not has(a.get("answer_text", ""), alts)
+        ]
         if missing:
             issues.append(f"facts missing {missing}")
     if issues:
@@ -1764,6 +1870,7 @@ Add both scorer results to `notes\results_log.md`, copying only printed numbers.
 Usage (from FULL_CODE/):  python -m scripts.footprint
 Phone-like run (PowerShell):  $env:H5_LLM_THREADS="2"; $env:H5_EMB_THREADS="1"; python -m scripts.footprint
 Takes several minutes: it answers all 200 test questions."""
+
 import json, os, platform, statistics, sys, time
 import pandas as pd
 from config import DATA, ROOT, LLM_PATH, EMB_DIR, EMB_ONNX_FILE, TOKENIZER_FILE, LLM_THREADS, EMB_THREADS
@@ -1771,21 +1878,24 @@ from config import DATA, ROOT, LLM_PATH, EMB_DIR, EMB_ONNX_FILE, TOKENIZER_FILE,
 
 def peak_rss_mb():
     import psutil
+
     info = psutil.Process().memory_info()
-    if hasattr(info, "peak_wset"):                      # Windows: peak working set
+    if hasattr(info, "peak_wset"):  # Windows: peak working set
         return info.peak_wset / 2**20
-    import resource                                     # Linux / macOS
+    import resource  # Linux / macOS
+
     r = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return r / 2**20 if sys.platform == "darwin" else r / 1024
 
 
 t = time.perf_counter()
 from ai.pipeline import Assistant
+
 bot = Assistant(use_llm=True)
 load_ms = (time.perf_counter() - t) * 1000
 
 lat = [bot.ask(q)["latency_ms"] for q in pd.read_csv(DATA / "questions_test.csv")["question_text"]]
-files = [LLM_PATH, EMB_DIR / EMB_ONNX_FILE, TOKENIZER_FILE]            # only what runs
+files = [LLM_PATH, EMB_DIR / EMB_ONNX_FILE, TOKENIZER_FILE]  # only what runs
 size_mb = sum(p.stat().st_size for p in files) / 2**20
 
 footprint = {
@@ -1798,10 +1908,17 @@ footprint = {
 (ROOT / "submission").mkdir(exist_ok=True)
 (ROOT / "submission" / "H5_footprint.json").write_text(json.dumps(footprint, indent=2), encoding="utf-8")
 
-details = {**footprint, "p95_latency_ms_cpu": round(sorted(lat)[max(0, int(0.95 * len(lat)) - 1)]),
-           "load_time_ms": round(load_ms), "llm_threads": LLM_THREADS, "emb_threads": EMB_THREADS,
-           "cpu": platform.processor() or platform.machine(), "logical_cpus": os.cpu_count(),
-           "os": platform.platform(), "python": platform.python_version()}
+details = {
+    **footprint,
+    "p95_latency_ms_cpu": round(sorted(lat)[max(0, int(0.95 * len(lat)) - 1)]),
+    "load_time_ms": round(load_ms),
+    "llm_threads": LLM_THREADS,
+    "emb_threads": EMB_THREADS,
+    "cpu": platform.processor() or platform.machine(),
+    "logical_cpus": os.cpu_count(),
+    "os": platform.platform(),
+    "python": platform.python_version(),
+}
 (ROOT / "FULL_CODE" / "footprint_details.json").write_text(json.dumps(details, indent=2), encoding="utf-8")
 print(json.dumps(details, indent=2))
 ```
@@ -1817,9 +1934,17 @@ from ai.glossary import GLOSSARY
 
 if not (APPROVED_BY and APPROVED_ON):
     raise SystemExit("Danger rules are not approved yet; export them only after human review.")
-bundle = {"version": "1", "approved_by": APPROVED_BY, "approved_on": APPROVED_ON,
-          "thresholds": THRESHOLDS, "negations": sorted(NEGATIONS),
-          "clause_breaks": CLAUSE_BREAKS, "context": CONTEXT, "rules": RULES, "glossary": GLOSSARY}
+bundle = {
+    "version": "1",
+    "approved_by": APPROVED_BY,
+    "approved_on": APPROVED_ON,
+    "thresholds": THRESHOLDS,
+    "negations": sorted(NEGATIONS),
+    "clause_breaks": CLAUSE_BREAKS,
+    "context": CONTEXT,
+    "rules": RULES,
+    "glossary": GLOSSARY,
+}
 out = ROOT / "FULL_CODE" / "rules_bundle.json"
 out.write_text(json.dumps(bundle, ensure_ascii=False, indent=1), encoding="utf-8")
 print(f"wrote {out} with {len(RULES)} rules")
@@ -1833,6 +1958,7 @@ Needs the 'onnx' package (pip install onnx) - install only after the human appro
 Usage (from FULL_CODE/):  python -m scripts.quantize_e5
 Then use it with:          $env:H5_EMB_ONNX = "model_int8.onnx"
 Check retrieval (python -m scripts.retrieval_check) with both files before choosing one."""
+
 import sys
 from config import EMB_DIR, EMB_ONNX_FILE
 
@@ -1843,6 +1969,7 @@ if not src.exists():
 if dst.exists():
     raise SystemExit(f"{dst.name} already exists; not overwriting it. Delete it yourself first if you want a new one.")
 from onnxruntime.quantization import QuantType, quantize_dynamic
+
 quantize_dynamic(str(src), str(dst), weight_type=QuantType.QInt8)
 print(f"{dst.name}: {dst.stat().st_size / 2**20:.0f} MiB (from {src.name}, {src.stat().st_size / 2**20:.0f} MiB)")
 ```
@@ -1921,8 +2048,7 @@ def health():
 @app.post("/v1/ask", response_model=AskOut)
 def ask(body: AskIn):
     r = bot.ask(body.question)
-    cites = [{"id": i, "title": bot.ret.by_id[i]["title"]}
-             for i in r["cited_section_ids"] if i in bot.ret.by_id]
+    cites = [{"id": i, "title": bot.ret.by_id[i]["title"]} for i in r["cited_section_ids"] if i in bot.ret.by_id]
     keep = ("answer_text", "cited_section_ids", "escalate", "refused", "route", "latency_ms")
     return {**{k: r[k] for k in keep}, "citations": cites, "notice": NOTICE}
 
@@ -1939,6 +2065,7 @@ def section(sid: str):
 
 ```python
 """Write the API schema for teammates. Usage (from FULL_CODE/): python -m scripts.export_openapi"""
+
 import json
 from config import ROOT
 from api.main import app
@@ -1983,6 +2110,7 @@ python -m scripts.export_openapi
 ```python
 """Read-only profile of the household register, to prepare the VIS rule table.
 Usage (from FULL_CODE/): python -m scripts.register_profile"""
+
 import re
 from collections import Counter
 
@@ -1992,25 +2120,41 @@ from config import DATA
 
 reg = pd.read_csv(DATA / "household_register.csv", dtype=str, keep_default_na=False)
 print(f"rows {len(reg)}, unique member_id {reg['member_id'].nunique()}, households {reg['household_id'].nunique()}")
-print(f"exact duplicate rows: {reg.duplicated().sum()}; member_ids on more than one row: "
-      f"{reg[reg.duplicated('member_id', keep=False)]['member_id'].nunique()}")
+print(
+    f"exact duplicate rows: {reg.duplicated().sum()}; member_ids on more than one row: "
+    f"{reg[reg.duplicated('member_id', keep=False)]['member_id'].nunique()}"
+)
 
 for col in ["child_vaccines", "td_doses"]:
     codes = Counter(part.split(":")[0].strip() for cell in reg[col] for part in cell.split(";") if part.strip())
     print(f"\n{col}: {len(codes)} distinct raw codes")
     print("  ", dict(sorted(codes.items())))
 
-patterns = {"last_anc_bp": r"\d{2,3}/\d{2,3}", "last_bp_reading": r"\d{2,3}/\d{2,3}",
-            "last_hb_gdl": r"\d+(\.\d+)?", "last_muac_cm": r"\d+(\.\d+)?", "last_rbs_mg_dl": r"\d+",
-            "birth_weight_kg": r"\d+(\.\d+)?"}
+patterns = {
+    "last_anc_bp": r"\d{2,3}/\d{2,3}",
+    "last_bp_reading": r"\d{2,3}/\d{2,3}",
+    "last_hb_gdl": r"\d+(\.\d+)?",
+    "last_muac_cm": r"\d+(\.\d+)?",
+    "last_rbs_mg_dl": r"\d+",
+    "birth_weight_kg": r"\d+(\.\d+)?",
+}
 print("\nValues that are not normal readings (possible placeholders or mis-entries):")
 for col, pat in patterns.items():
     odd = Counter(v for v in reg[col] if v and not re.fullmatch(pat, v.strip()))
     nums = pd.to_numeric(reg[col].str.extract(r"^(\d+(?:\.\d+)?)")[0], errors="coerce").dropna()
-    print(f"  {col}: odd {dict(odd.most_common(8))}; numeric min {nums.min() if len(nums) else '-'}, "
-          f"max {nums.max() if len(nums) else '-'}")
+    print(
+        f"  {col}: odd {dict(odd.most_common(8))}; numeric min {nums.min() if len(nums) else '-'}, "
+        f"max {nums.max() if len(nums) else '-'}"
+    )
 
-for col in ["pregnant", "ncd_condition", "place_of_delivery", "bilateral_pitting_oedema", "td_booster_eligible", "relation"]:
+for col in [
+    "pregnant",
+    "ncd_condition",
+    "place_of_delivery",
+    "bilateral_pitting_oedema",
+    "td_booster_eligible",
+    "relation",
+]:
     print(f"\n{col}: {dict(Counter(reg[col]).most_common())}")
 
 truth = pd.read_csv(DATA / "dev_truth_visit_list.csv", dtype=str)
@@ -2047,6 +2191,7 @@ Run `python -m scripts.register_profile`. Then read the VIS document line by lin
 """Load and clean data/household_register.csv for the visit list.
 Generic helpers only. Cleaning choices (aliases, placeholder readings, duplicates) are
 filled in visit/rules.py from the approved VIS table, never guessed here."""
+
 import re
 from datetime import date
 
@@ -2129,11 +2274,11 @@ from visit.register import TODAY_D, to_date, split_multi, parse_doses, parse_bp,
 
 # ---- Human approval: only a person fills these, after checking against VIS. ----
 APPROVED_BY = ""
-APPROVED_ON = ""          # YYYY-MM-DD
+APPROVED_ON = ""  # YYYY-MM-DD
 
 # ---- Values from VIS ------------------------------------------------------------------
-WEEK_END_DAYS = None          # how many days after 2026-10-26 still count as "due this week"
-CODE_ALIASES = {}             # register spellings -> VIS item code, keys as norm_code() makes them
+WEEK_END_DAYS = None  # how many days after 2026-10-26 still count as "due this week"
+CODE_ALIASES = {}  # register spellings -> VIS item code, keys as norm_code() makes them
 PLACEHOLDER_READINGS = set()  # readings VIS says to treat as missing (exact text as in the register)
 
 
@@ -2141,8 +2286,12 @@ def resolve_duplicates(df):
     """Conflicting rows for one member_id. Replace this default (keep the most complete row)
     with the rule VIS gives, and quote VIS here."""
     filled = (df != "").sum(axis=1)
-    return df.assign(_filled=filled).sort_values("_filled", ascending=False) \
-             .drop_duplicates("member_id").drop(columns="_filled")
+    return (
+        df.assign(_filled=filled)
+        .sort_values("_filled", ascending=False)
+        .drop_duplicates("member_id")
+        .drop(columns="_filled")
+    )
 
 
 # ---- Rule functions ---------------------------------------------------------------------
@@ -2151,7 +2300,7 @@ def resolve_duplicates(df):
 # Return every item that is due or will fall due; build_visit_list.py keeps only those
 # overdue, due today or due this week, and sets the priority.
 
-RULE_FUNCTIONS = []   # e.g. [anc_visits, td_doses, child_vaccines, hbnc_visits, muac_checks, ncd_followups]
+RULE_FUNCTIONS = []  # e.g. [anc_visits, td_doses, child_vaccines, hbnc_visits, muac_checks, ncd_followups]
 ```
 
 `FULL_CODE\visit\build_visit_list.py` (exactly this content):
@@ -2159,6 +2308,7 @@ RULE_FUNCTIONS = []   # e.g. [anc_visits, td_doses, child_vaccines, hbnc_visits,
 ```python
 """Build submission/H5_visit_list.csv for the WHOLE register.
 Usage (from FULL_CODE/): python -m visit.build_visit_list"""
+
 from datetime import timedelta
 
 import pandas as pd
@@ -2202,16 +2352,26 @@ def build():
             for item in rule(member):
                 status = status_of(item["due_date"])
                 if status:
-                    rows.append({"member_id": member["member_id"], "due_item": item["due_item"],
-                                 "priority": priority_of(status, item["high_risk"]), "status": status,
-                                 "due_date": item["due_date"].isoformat(), "source_leaf": item["source_leaf"],
-                                 "village": member.get("village", ""), "asha_id": member.get("asha_id", "")})
-    out = pd.DataFrame(rows, columns=["member_id", "due_item", "priority", "status", "due_date",
-                                      "source_leaf", "village", "asha_id"])
+                    rows.append(
+                        {
+                            "member_id": member["member_id"],
+                            "due_item": item["due_item"],
+                            "priority": priority_of(status, item["high_risk"]),
+                            "status": status,
+                            "due_date": item["due_date"].isoformat(),
+                            "source_leaf": item["source_leaf"],
+                            "village": member.get("village", ""),
+                            "asha_id": member.get("asha_id", ""),
+                        }
+                    )
+    out = pd.DataFrame(
+        rows, columns=["member_id", "due_item", "priority", "status", "due_date", "source_leaf", "village", "asha_id"]
+    )
     out = out.sort_values(["priority", "member_id", "due_item"]).drop_duplicates(["member_id", "due_item"])
     (ROOT / "submission").mkdir(exist_ok=True)
-    out[["member_id", "due_item", "priority"]].to_csv(ROOT / "submission" / "H5_visit_list.csv",
-                                                      index=False, encoding="utf-8", lineterminator="\n")
+    out[["member_id", "due_item", "priority"]].to_csv(
+        ROOT / "submission" / "H5_visit_list.csv", index=False, encoding="utf-8", lineterminator="\n"
+    )
     out.to_csv(ROOT / "FULL_CODE" / "visit_list_details.csv", index=False, encoding="utf-8", lineterminator="\n")
     print(f"{len(out)} visit rows for {out['member_id'].nunique()} members; register report: {report}")
     print(out.groupby(["priority", "status"]).size().to_string())
@@ -2228,6 +2388,7 @@ if __name__ == "__main__":
 problem statement: 0.6 x F1 on (member_id, due_item) + 0.4 x priority accuracy.
 evaluate.py is the official scorer; this script explains the misses.
 Usage (from FULL_CODE/): python -m scripts.visit_eval"""
+
 import re
 import pandas as pd
 from config import DATA, ROOT
@@ -2253,8 +2414,10 @@ prio = sum(1 for k, p in T.items() if P.get(k) == p) / max(len(T), len(pred))
 print(f"truth rows {len(T)}  your rows in scope {len(pred)}  duplicates {dups}")
 print(f"precision {precision:.3f}  recall {recall:.3f}  F1 {f1:.3f}  priority accuracy {prio:.3f}")
 print(f"visit_list_score (approx.) = 0.6 x {f1:.3f} + 0.4 x {prio:.3f} = {0.6 * f1 + 0.4 * prio:.3f}")
-for title, keys in (("MISSING (in truth, not yours)", sorted(T.keys() - P.keys())),
-                    ("EXTRA (yours, not in truth)", sorted(P.keys() - T.keys()))):
+for title, keys in (
+    ("MISSING (in truth, not yours)", sorted(T.keys() - P.keys())),
+    ("EXTRA (yours, not in truth)", sorted(P.keys() - T.keys())),
+):
     print(f"\n{title}: {len(keys)}")
     for k in keys[:20]:
         print("  ", k)

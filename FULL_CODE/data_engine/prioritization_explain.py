@@ -103,9 +103,7 @@ def build_visit_explanation(
                 }
             )
         if edd:
-            facts.append(
-                {"field": "edd", "label": "EDD", "value": edd, "source_column": "edd"}
-            )
+            facts.append({"field": "edd", "label": "EDD", "value": edd, "source_column": "edd"})
         if hb is not None:
             facts.append(
                 {
@@ -200,9 +198,7 @@ def build_visit_explanation(
                 }
             )
 
-    due_clause = (
-        f" (due {due_date_iso})" if due_date_iso else " (no prior check date recorded)"
-    )
+    due_clause = f" (due {due_date_iso})" if due_date_iso else " (no prior check date recorded)"
     risk_clause = (
         " Elevated to Priority 1 due to VIS-5.1 high-risk criteria."
         if item.is_high_risk
@@ -326,9 +322,7 @@ def extract_member_data_quality_flags(
             "Missing household_id reference on member record",
         )
     if not str(_get(member_row, "asha_id", "")).strip():
-        add_flag(
-            "MISSING_REFERENCE", "asha_id", "Missing assigned asha_id on member record"
-        )
+        add_flag("MISSING_REFERENCE", "asha_id", "Missing assigned asha_id on member record")
 
     dob_iso = _iso_str(_get(member_row, "dob_date"))
     if not dob_iso:

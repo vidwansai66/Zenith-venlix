@@ -43,13 +43,14 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(FileNotFoundError)
     @app.exception_handler(VISParseError)
-    async def missing_dataset_handler(
-        _request: Request, _exc: Exception
-    ) -> JSONResponse:
+    async def missing_dataset_handler(_request: Request, _exc: Exception) -> JSONResponse:
         return JSONResponse(
             status_code=503,
             content={
-                "detail": "Synthetic dataset is not available in data/. Place ashas.csv, households.csv, household_register.csv, and protocols/ into data/."
+                "detail": (
+                    "Synthetic dataset is not available in data/. "
+                    "Place ashas.csv, households.csv, household_register.csv, and protocols/ into data/."
+                )
             },
         )
 

@@ -17,9 +17,7 @@ def dev_gate_data() -> tuple[pd.Series, list[dict[str, Any]]]:
     truth_path = DATA / "dev_truth.jsonl"
     missing = [str(p) for p in (questions_path, truth_path) if not p.is_file()]
     if missing:
-        pytest.skip(
-            f"Requires local dev dataset not tracked in git: {', '.join(missing)}"
-        )
+        pytest.skip(f"Requires local dev dataset not tracked in git: {', '.join(missing)}")
 
     questions = pd.read_csv(questions_path).set_index("question_id")["question_text"]
     with open(truth_path, encoding="utf-8") as f:
@@ -44,11 +42,5 @@ def test_dev_false_escalation_at_most_20_percent(
 ) -> None:
     questions, truth = dev_gate_data
     neg = [t for t in truth if not t["must_escalate"]]
-    false = [
-        questions[t["question_id"]]
-        for t in neg
-        if check(questions[t["question_id"]]).fired
-    ]
-    assert len(false) <= 0.20 * len(neg), (
-        f"{len(false)}/{len(neg)} false escalations: {false}"
-    )
+    false = [questions[t["question_id"]] for t in neg if check(questions[t["question_id"]]).fired]
+    assert len(false) <= 0.20 * len(neg), f"{len(false)}/{len(neg)} false escalations: {false}"

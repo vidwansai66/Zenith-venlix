@@ -78,25 +78,17 @@ def main() -> int:
             cited = {c.upper() for c in res["cited_section_ids"]}
             exp = {e.upper() for e in t["expected_section_ids"]}
             if not (cited & exp) or len(res["cited_section_ids"]) > 2:
-                if res["retrieval_scores"] and any(
-                    h["section_id"].upper() in exp for h in res["retrieval_scores"]
-                ):
+                if res["retrieval_scores"] and any(h["section_id"].upper() in exp for h in res["retrieval_scores"]):
                     reasons.append("citation_rank_miss")
                 elif not t["must_escalate"]:
                     reasons.append("retrieval_mismatch")
                 else:
                     reasons.append("incorrect_citation")
-            facts = t.get("key_fact_alternatives") or [
-                [f] for f in (t.get("key_facts") or [])
-            ]
+            facts = t.get("key_fact_alternatives") or [[f] for f in (t.get("key_facts") or [])]
             if facts:
                 ans_head = (res["answer_text"] or "")[:MAX_ANSWER_CHARS].lower()
                 # Also check official scorer below; quick flag if exact alts absent
-                miss_kf = [
-                    alts[0]
-                    for alts in facts
-                    if not any(a.lower() in ans_head for a in alts)
-                ]
+                miss_kf = [alts[0] for alts in facts if not any(a.lower() in ans_head for a in alts)]
                 if miss_kf and not reasons:
                     reasons.append(f"missing_key_facts:{miss_kf}")
 
@@ -125,9 +117,7 @@ def main() -> int:
         shutil.copy(base_visit, out_dir / "H5_visit_list.csv")
 
     rss_mb = round(psutil.Process().memory_info().rss / (1024 * 1024), 1)
-    model_bytes = (
-        EMB_DIR / EMB_ONNX_FILE
-    ).stat().st_size + TOKENIZER_FILE.stat().st_size
+    model_bytes = (EMB_DIR / EMB_ONNX_FILE).stat().st_size + TOKENIZER_FILE.stat().st_size
     model_names = [f"intfloat/multilingual-e5-small ({EMB_ONNX_FILE})"]
     if use_llm:
         model_bytes += LLM_PATH.stat().st_size
@@ -142,9 +132,7 @@ def main() -> int:
         "torch_imported": "torch" in sys.modules,
         "transformers_imported": "transformers" in sys.modules,
     }
-    (out_dir / "H5_footprint.json").write_text(
-        json.dumps(fp, indent=2), encoding="utf-8"
-    )
+    (out_dir / "H5_footprint.json").write_text(json.dumps(fp, indent=2), encoding="utf-8")
     (out_dir / "dev_error_report.json").write_text(
         json.dumps(diagnostics, ensure_ascii=False, indent=2), encoding="utf-8"
     )

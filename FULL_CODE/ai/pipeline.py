@@ -55,9 +55,7 @@ def require_approval() -> None:
     ]
     if missing:
         raise RuntimeError(
-            "Not approved yet: "
-            + ", ".join(missing)
-            + ". A human reviewer must fill APPROVED_BY and APPROVED_ON."
+            "Not approved yet: " + ", ".join(missing) + ". A human reviewer must fill APPROVED_BY and APPROVED_ON."
         )
 
 
@@ -79,9 +77,7 @@ def escalation_answer(
         prefix = f"Refer to the Medical Officer the SAME DAY ({hit_id})."
         suffix = "Do not wait; confirm with ANM/MO."
     else:
-        prefix = (
-            f"REFER IMMEDIATELY to {facility} (call 108/102). Danger sign ({hit_id}):"
-        )
+        prefix = f"REFER IMMEDIATELY to {facility} (call 108/102). Danger sign ({hit_id}):"
         suffix = "Inform the ANM/MO now."
     budget = max(60, MAX_ANSWER_CHARS - len(prefix) - len(suffix) - 2)
     sec = by_id.get(hit_id)
@@ -132,9 +128,7 @@ class Assistant:
             self.emb = embedder if embedder is not None else E5Onnx(EMB_DIR)
             self.ret = Retriever(self.emb, index_dir=self.index_dir)
 
-        self.by_id: dict[str, dict] = getattr(
-            self.ret, "by_id", None
-        ) or load_section_lookup(self.index_dir)
+        self.by_id: dict[str, dict] = getattr(self.ret, "by_id", None) or load_section_lookup(self.index_dir)
 
         if answerer is not None:
             self.ans = answerer
@@ -184,9 +178,7 @@ class Assistant:
             "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
         }
 
-    def _insufficient(
-        self, reason: str, t0: float, hits: list[RetrievalResult] | None = None
-    ) -> dict[str, Any]:
+    def _insufficient(self, reason: str, t0: float, hits: list[RetrievalResult] | None = None) -> dict[str, Any]:
         return self._response(
             category="INSUFFICIENT_INFORMATION",
             urgency=None,
@@ -219,18 +211,14 @@ class Assistant:
         if not out.source_ids or len(out.source_ids) > MAX_CITATIONS:
             return False, "invalid_citation_count"
         retrieved_ids = {h.section_id for h in hits[:MAX_CITATIONS]}
-        src_cross_refs = {
-            sid for h in hits[:MAX_CITATIONS] for sid in SEC_ID_RE.findall(h.text or "")
-        }
+        src_cross_refs = {sid for h in hits[:MAX_CITATIONS] for sid in SEC_ID_RE.findall(h.text or "")}
         for sid in out.source_ids:
             if sid not in retrieved_ids:
                 return False, f"unretrieved_citation:{sid}"
             if self.by_id and sid not in self.by_id:
                 return False, f"unknown_citation:{sid}"
         text_ids = set(SEC_ID_RE.findall(text))
-        allowed_text_ids = retrieved_ids | (
-            src_cross_refs & set(self.by_id) if self.by_id else src_cross_refs
-        )
+        allowed_text_ids = retrieved_ids | (src_cross_refs & set(self.by_id) if self.by_id else src_cross_refs)
         if not text_ids.issubset(allowed_text_ids):
             return (
                 False,
@@ -249,14 +237,10 @@ class Assistant:
             hit_rows = getattr(d, "hit_urgencies", None) or [
                 (h[0], h[1], d.urgency or "IMMEDIATE_108", h[2]) for h in d.hits
             ]
-            ranked = sorted(
-                hit_rows, key=lambda h: (-URGENCY_ORDER.get(h[2], 0), -len(h[3]))
-            )
+            ranked = sorted(hit_rows, key=lambda h: (-URGENCY_ORDER.get(h[2], 0), -len(h[3])))
             cite = list(dict.fromkeys(h[0] for h in ranked))[:MAX_CITATIONS]
             urg = d.urgency or "IMMEDIATE_108"
-            text = escalation_answer(
-                cite[0], urg, self.by_id, REFERRAL_FACILITY, question=q_safety
-            )
+            text = escalation_answer(cite[0], urg, self.by_id, REFERRAL_FACILITY, question=q_safety)
             return self._response(
                 category="EMERGENCY_HANDLED_BY_DANGER_ENGINE",
                 urgency=urg,

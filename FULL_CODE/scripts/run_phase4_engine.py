@@ -35,9 +35,7 @@ def main() -> None:
     eval_bundle = debug_dir / "phase4_eval_bundle"
     eval_bundle.mkdir(parents=True, exist_ok=True)
     write_visit_csv(result.submission_df, eval_bundle / "H5_visit_list.csv")
-    shutil.copyfile(
-        SAMPLE_SUBMISSION_DIR / "H5_answers.jsonl", eval_bundle / "H5_answers.jsonl"
-    )
+    shutil.copyfile(SAMPLE_SUBMISSION_DIR / "H5_answers.jsonl", eval_bundle / "H5_answers.jsonl")
 
     score_out = debug_dir / "phase4_eval_score.json"
     proc = subprocess.run(
@@ -60,23 +58,12 @@ def main() -> None:
     summary = {
         "reference_date": TODAY_ISO,
         "full_register_rows_generated": len(result.submission_df),
-        "full_register_unique_members_due": int(
-            result.submission_df["member_id"].nunique()
-        ),
+        "full_register_unique_members_due": int(result.submission_df["member_id"].nunique()),
         "priority_counts_full": {
-            str(k): int(v)
-            for k, v in result.submission_df["priority"]
-            .value_counts()
-            .sort_index()
-            .items()
+            str(k): int(v) for k, v in result.submission_df["priority"].value_counts().sort_index().items()
         },
-        "status_counts_full": {
-            str(k): int(v) for k, v in result.debug_df["status"].value_counts().items()
-        },
-        "top_rules_full": {
-            str(k): int(v)
-            for k, v in result.debug_df["rule_id"].value_counts().head(15).items()
-        },
+        "status_counts_full": {str(k): int(v) for k, v in result.debug_df["status"].value_counts().items()},
+        "top_rules_full": {str(k): int(v) for k, v in result.debug_df["rule_id"].value_counts().head(15).items()},
         "dev_comparison": comparison,
         "evaluator_visit_metrics": {
             "visit_list_precision": score_data["visit_list_precision"],

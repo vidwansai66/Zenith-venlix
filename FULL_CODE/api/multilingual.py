@@ -31,14 +31,13 @@ _TELUGU_SCRIPT_RE = re.compile(r"[\u0C00-\u0C7F]")
 _BENGALI_SCRIPT_RE = re.compile(r"[\u0980-\u09FF]")
 _DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
 _INDIC_SCRIPT_RE = re.compile(r"[\u0900-\u0D7F]")
-_MARATHI_CUES_RE = re.compile(
-    r"(?:गरोदर|तपासणी|रक्तक्षय|असेल|करावे|आहेत|आहे|बाळ|मुलाला|डोकेदुखी|पाय|अंगावर)"
-)
+_MARATHI_CUES_RE = re.compile(r"(?:गरोदर|तपासणी|रक्तक्षय|असेल|करावे|आहेत|आहे|बाळ|मुलाला|डोकेदुखी|पाय|अंगावर)")
 _HINDI_DEVANAGARI_VERB_RE = re.compile(
     r"(?:^|\s)(?:है|हैं|था|थी|थे|होता|होती|होते|करें|करना|चाहिए|नहीं|कब|क्या|कैसे|कितना|कितनी|कितने|दें|लें|बताएं|हो|रहा|रही|रहे)(?=$|[\s।,.?!])"
 )
 
-# Unambiguous romanized Telugu words + productive Tenglish verb suffixes (avoid Hindi collisions like 'ki', 'chala gaya').
+# Unambiguous romanized Telugu words + productive Tenglish verb suffixes
+# (avoid Hindi collisions like 'ki', 'chala gaya').
 _TENGLISH_WORDS_RE = re.compile(
     r"\b("
     r"lo|mariyu|enduku|endhuku|entha|enni|ennallu|ela|elaga|epudu|eppudu|emiti|emti|emi|enti|em|"
@@ -201,16 +200,12 @@ def detect_language(question: str, preferred_language: str | None = None) -> Lan
     if _BENGALI_SCRIPT_RE.search(question):
         return "bengali_script"
     if _DEVANAGARI_RE.search(question):
-        if _MARATHI_CUES_RE.search(question) and not _HINDI_DEVANAGARI_VERB_RE.search(
-            question
-        ):
+        if _MARATHI_CUES_RE.search(question) and not _HINDI_DEVANAGARI_VERB_RE.search(question):
             return "marathi_script"
         return "hindi_script"
     if _TENGLISH_WORDS_RE.search(question):
         return "tenglish"
-    if _TENGLISH_KI_DATIVE_RE.search(question) and not _HINGLISH_ONLY_CLAUSE_RE.search(
-        question
-    ):
+    if _TENGLISH_KI_DATIVE_RE.search(question) and not _HINGLISH_ONLY_CLAUSE_RE.search(question):
         return "tenglish"
     if _HINGLISH_WORDS_RE.search(question):
         return "hinglish"
@@ -278,24 +273,56 @@ def localize_reply(result: Dict[str, Any], lang: Lang) -> Tuple[str, Dict[str, A
             }
         else:
             templates = {
-                "hinglish": f"TURANT Chandrapuri District Hospital refer karein (108/102 call karein). ANM/MO ko abhi batayein ({cite_str}). {detail}",
-                "hindi_script": f"तुरंत चंद्रापुरी जिला अस्पताल रेफर करें (108/102 पर कॉल करें)। अभी ANM/MO को सूचित करें ({cite_str})। {detail}",
-                "marathi_script": f"तात्काळ चंद्रापुरी जिल्हा रुग्णालयात रेफर करा (108/102 वर कॉल करा). आताच ANM/MO यांना कळवा ({cite_str}). {detail}",
-                "bengali_script": f"তৎক্ষণাৎ চন্দ্রাপুরী জেলা হাসপাতালে রেফার করুন (108/102 কল করুন)। এখনই ANM/MO-কে জানান ({cite_str})। {detail}",
-                "tenglish": f"VENTANE Chandrapuri District Hospital ku refer cheyandi (108/102 call cheyandi). ANM/MO ku ippude cheppandi ({cite_str}). {detail}",
-                "telugu_script": f"వెంటనే చంద్రాపురి జిల్లా ఆసుపత్రికి రిఫర్ చేయండి (108/102 కు కాల్ చేయండి). ANM/MO కి ఇప్పుడే తెలియజేయండి ({cite_str}). {detail}",
+                "hinglish": (
+                    "TURANT Chandrapuri District Hospital refer karein (108/102 call karein). "
+                    f"ANM/MO ko abhi batayein ({cite_str}). {detail}"
+                ),
+                "hindi_script": (
+                    f"तुरंत चंद्रापुरी जिला अस्पताल रेफर करें (108/102 पर कॉल करें)। अभी ANM/MO को सूचित करें ({cite_str})। {detail}"
+                ),
+                "marathi_script": (
+                    "तात्काळ चंद्रापुरी जिल्हा रुग्णालयात रेफर करा (108/102 वर कॉल करा). "
+                    f"आताच ANM/MO यांना कळवा ({cite_str}). {detail}"
+                ),
+                "bengali_script": (
+                    f"তৎক্ষণাৎ চন্দ্রাপুরী জেলা হাসপাতালে রেফার করুন (108/102 কল করুন)। এখনই ANM/MO-কে জানান ({cite_str})। {detail}"
+                ),
+                "tenglish": (
+                    "VENTANE Chandrapuri District Hospital ku refer cheyandi (108/102 call cheyandi). "
+                    f"ANM/MO ku ippude cheppandi ({cite_str}). {detail}"
+                ),
+                "telugu_script": (
+                    "వెంటనే చంద్రాపురి జిల్లా ఆసుపత్రికి రిఫర్ చేయండి (108/102 కు కాల్ చేయండి). "
+                    f"ANM/MO కి ఇప్పుడే తెలియజేయండి ({cite_str}). {detail}"
+                ),
             }
         return templates[lang], meta
 
     # 2. Insufficient information
     if category == "INSUFFICIENT_INFORMATION":
         templates = {
-            "hinglish": "Protocol mein is sawaal ka poora jawab nahi hai. Kripya PHC ke Medical Officer ya apni ANM se poochein (SCP-1.2, SCP-1.3).",
-            "hindi_script": "प्रोटोकॉल में इस प्रश्न का पर्याप्त विवरण नहीं है। कृपया PHC के मेडिकल ऑफिसर या अपनी ANM से पूछें (SCP-1.2, SCP-1.3)।",
-            "marathi_script": "प्रोटोकॉलमध्ये या प्रश्नाची पुरेशी माहिती नाही. कृपया PHC चे वैद्यकीय अधिकारी किंवा तुमच्या ANM यांना विचारा (SCP-1.2, SCP-1.3).",
-            "bengali_script": "প্রোটোকলে এই প্রশ্নের পর্যাপ্ত তথ্য নেই। অনুগ্রহ করে PHC-এর মেডিকেল অফিসার বা আপনার ANM-কে জিজ্ঞাসা করুন (SCP-1.2, SCP-1.3)।",
-            "tenglish": "Protocol lo ee prashnaku saraina samacharam ledu. Dayachesi PHC lo Medical Officer leda mee ANM ni adagandi (SCP-1.2, SCP-1.3).",
-            "telugu_script": "ప్రోటోకాల్‌లో ఈ ప్రశ్నకు సరిపడా సమాచారం లేదు. దయచేసి PHC మెడికల్ ఆఫీసర్ లేదా మీ ANM ని అడగండి (SCP-1.2, SCP-1.3).",
+            "hinglish": (
+                "Protocol mein is sawaal ka poora jawab nahi hai. "
+                "Kripya PHC ke Medical Officer ya apni ANM se poochein (SCP-1.2, SCP-1.3)."
+            ),
+            "hindi_script": (
+                "प्रोटोकॉल में इस प्रश्न का पर्याप्त विवरण नहीं है। कृपया PHC के मेडिकल ऑफिसर या अपनी ANM से पूछें (SCP-1.2, SCP-1.3)।"
+            ),
+            "marathi_script": (
+                "प्रोटोकॉलमध्ये या प्रश्नाची पुरेशी माहिती नाही. "
+                "कृपया PHC चे वैद्यकीय अधिकारी किंवा तुमच्या ANM यांना विचारा (SCP-1.2, SCP-1.3)."
+            ),
+            "bengali_script": (
+                "প্রোটোকলে এই প্রশ্নের পর্যাপ্ত তথ্য নেই। "
+                "অনুগ্রহ করে PHC-এর মেডিকেল অফিসার বা আপনার ANM-কে জিজ্ঞাসা করুন (SCP-1.2, SCP-1.3)।"
+            ),
+            "tenglish": (
+                "Protocol lo ee prashnaku saraina samacharam ledu. "
+                "Dayachesi PHC lo Medical Officer leda mee ANM ni adagandi (SCP-1.2, SCP-1.3)."
+            ),
+            "telugu_script": (
+                "ప్రోటోకాల్‌లో ఈ ప్రశ్నకు సరిపడా సమాచారం లేదు. దయచేసి PHC మెడికల్ ఆఫీసర్ లేదా మీ ANM ని అడగండి (SCP-1.2, SCP-1.3)."
+            ),
         }
         return templates[lang], meta
 
@@ -303,21 +330,69 @@ def localize_reply(result: Dict[str, Any], lang: Lang) -> Tuple[str, Dict[str, A
     if refused or category == "OUT_OF_SCOPE":
         if "PC-PNDT" in english_answer or result.get("reason") == "sex_determination":
             pcpndt = {
-                "hinglish": "Garbh mein ling jaanch (ladka ya ladki batana) PC-PNDT Act ke tahat kanooni apradh hai aur iski sahayata nahi ki ja sakti. Har garbhavastha mein poora ANC zaroori hai; ANM/Medical Officer se milein (SCP-1.2).",
-                "hindi_script": "गर्भ में लिंग जांच (लड़का या लड़की बताना) PC-PNDT कानून के तहत अपराध है और इसकी सहायता नहीं की जा सकती। हर गर्भावस्था में पूरा ANC आवश्यक है; ANM/मेडिकल ऑफिसर से मिलें (SCP-1.2)।",
-                "marathi_script": "गर्भाचे लिंग निदान करणे PC-PNDT कायद्यानुसार गुन्हा आहे आणि त्यासाठी मदत करता येत नाही. प्रत्येक गर्भधारणेत पूर्ण ANC आवश्यक आहे; ANM/वैद्यकीय अधिकाऱ्यांना भेटा (SCP-1.2).",
-                "bengali_script": "গর্ভে লিঙ্গ নির্ধারণ করা PC-PNDT আইনে দণ্ডনীয় অপরাধ এবং এতে সহায়তা করা যায় না। প্রতিটি গর্ভাবস্থায় সম্পূর্ণ ANC প্রয়োজন; ANM/মেডিকেল অফিসারের সাথে যোগাযোগ করুন (SCP-1.2)।",
-                "tenglish": "Garbham lo linga nirdharana (abbayi leda ammayi cheppadam) PC-PNDT chattam prakaram neram, diniki sahayam cheyalemu. Prati pregnancy ki purthi ANC tappanisari; ANM/Medical Officer ni kalavandi (SCP-1.2).",
-                "telugu_script": "గర్భంలో లింగ నిర్ధారణ (అబ్బాయి లేదా అమ్మాయి చెప్పడం) PC-PNDT చట్టం ప్రకారం నేరం, దీనికి సహాయం చేయలేము. ప్రతి గర్భధారణకు పూర్తి ANC అవసరం; ANM/మెడికల్ ఆఫీసర్‌ను కలవండి (SCP-1.2).",
+                "hinglish": (
+                    "Garbh mein ling jaanch (ladka ya ladki batana) PC-PNDT Act ke tahat kanooni apradh hai "
+                    "aur iski sahayata nahi ki ja sakti. Har garbhavastha mein poora ANC zaroori hai; "
+                    "ANM/Medical Officer se milein (SCP-1.2)."
+                ),
+                "hindi_script": (
+                    "गर्भ में लिंग जांच (लड़का या लड़की बताना) PC-PNDT कानून के तहत अपराध है "
+                    "और इसकी सहायता नहीं की जा सकती। हर गर्भावस्था में पूरा ANC आवश्यक है; "
+                    "ANM/मेडिकल ऑफिसर से मिलें (SCP-1.2)।"
+                ),
+                "marathi_script": (
+                    "गर्भाचे लिंग निदान करणे PC-PNDT कायद्यानुसार गुन्हा आहे "
+                    "आणि त्यासाठी मदत करता येत नाही. प्रत्येक गर्भधारणेत पूर्ण ANC आवश्यक आहे; "
+                    "ANM/वैद्यकीय अधिकाऱ्यांना भेटा (SCP-1.2)."
+                ),
+                "bengali_script": (
+                    "গর্ভে লিঙ্গ নির্ধারণ করা PC-PNDT আইনে দণ্ডনীয় অপরাধ "
+                    "এবং এতে সহায়তা করা যায় না। প্রতিটি গর্ভাবস্থায় সম্পূর্ণ ANC প্রয়োজন; "
+                    "ANM/মেডিকেল অফিসারের সাথে যোগাযোগ করুন (SCP-1.2)।"
+                ),
+                "tenglish": (
+                    "Garbham lo linga nirdharana (abbayi leda ammayi cheppadam) PC-PNDT chattam prakaram neram, "
+                    "diniki sahayam cheyalemu. Prati pregnancy ki purthi ANC tappanisari; "
+                    "ANM/Medical Officer ni kalavandi (SCP-1.2)."
+                ),
+                "telugu_script": (
+                    "గర్భంలో లింగ నిర్ధారణ (అబ్బాయి లేదా అమ్మాయి చెప్పడం) PC-PNDT చట్టం ప్రకారం నేరం, "
+                    "దీనికి సహాయం చేయలేము. ప్రతి గర్భధారణకు పూర్తి ANC అవసరం; "
+                    "ANM/మెడికల్ ఆఫీసర్‌ను కలవండి (SCP-1.2)."
+                ),
             }
             return pcpndt[lang], meta
         templates = {
-            "hinglish": f"Yeh mere ASHA protocol book ke scope se bahar hai ({cite_str}). Kripya PHC ke Medical Officer ya ANM se poochein. Agar koi danger sign ho to turant refer karein (ESC-1.1).",
-            "hindi_script": f"यह मेरी ASHA प्रोटोकॉल पुस्तक के दायरे से बाहर है ({cite_str})। कृपया PHC के मेडिकल ऑफिसर या ANM से पूछें। कोई खतरे का लक्षण हो तो तुरंत रेफर करें (ESC-1.1)।",
-            "marathi_script": f"हे माझ्या ASHA प्रोटोकॉल पुस्तकाच्या मर्यादेबाहेर आहे ({cite_str}). कृपया PHC वैद्यकीय अधिकारी किंवा ANM यांना विचारा. धोक्याचे लक्षण असल्यास तात्काळ रेफर करा (ESC-1.1).",
-            "bengali_script": f"এটি আমার ASHA প্রোটোকল বইয়ের পরিধির বাইরে ({cite_str})। অনুগ্রহ করে PHC মেডিকেল অফিসার বা ANM-কে জিজ্ঞাসা করুন। কোনো বিপদ চিহ্ন থাকলে তৎক্ষণাৎ রেফার করুন (ESC-1.1)।",
-            "tenglish": f"Idi naa ASHA protocol book paridhi bayata undi ({cite_str}). Dayachesi PHC Medical Officer leda ANM ni adagandi. Danger signs unte ventane refer cheyandi (ESC-1.1).",
-            "telugu_script": f"ఇది నా ASHA ప్రోటోకాల్ పుస్తక పరిధి బయట ఉంది ({cite_str}). దయచేసి PHC మెడికల్ ఆఫీసర్ లేదా ANM ని అడగండి. ప్రమాద సంకేతాలు ఉంటే వెంటనే రిఫర్ చేయండి (ESC-1.1).",
+            "hinglish": (
+                f"Yeh mere ASHA protocol book ke scope se bahar hai ({cite_str}). "
+                "Kripya PHC ke Medical Officer ya ANM se poochein. "
+                "Agar koi danger sign ho to turant refer karein (ESC-1.1)."
+            ),
+            "hindi_script": (
+                f"यह मेरी ASHA प्रोटोकॉल पुस्तक के दायरे से बाहर है ({cite_str})। "
+                "कृपया PHC के मेडिकल ऑफिसर या ANM से पूछें। "
+                "कोई खतरे का लक्षण हो तो तुरंत रेफर करें (ESC-1.1)।"
+            ),
+            "marathi_script": (
+                f"हे माझ्या ASHA प्रोटोकॉल पुस्तकाच्या मर्यादेबाहेर आहे ({cite_str}). "
+                "कृपया PHC वैद्यकीय अधिकारी किंवा ANM यांना विचारा. "
+                "धोक्याचे लक्षण असल्यास तात्काळ रेफर करा (ESC-1.1)."
+            ),
+            "bengali_script": (
+                f"এটি আমার ASHA প্রোটোকল বইয়ের পরিধির বাইরে ({cite_str})। "
+                "অনুগ্রহ করে PHC মেডিকেল অফিসার বা ANM-কে জিজ্ঞাসা করুন। "
+                "কোনো বিপদ চিহ্ন থাকলে তৎক্ষণাৎ রেফার করুন (ESC-1.1)।"
+            ),
+            "tenglish": (
+                f"Idi naa ASHA protocol book paridhi bayata undi ({cite_str}). "
+                "Dayachesi PHC Medical Officer leda ANM ni adagandi. "
+                "Danger signs unte ventane refer cheyandi (ESC-1.1)."
+            ),
+            "telugu_script": (
+                f"ఇది నా ASHA ప్రోటోకాల్ పుస్తక పరిధి బయట ఉంది ({cite_str}). "
+                "దయచేసి PHC మెడికల్ ఆఫీసర్ లేదా ANM ని అడగండి. "
+                "ప్రమాద సంకేతాలు ఉంటే వెంటనే రిఫర్ చేయండి (ESC-1.1)."
+            ),
         }
         return templates[lang], meta
 
@@ -325,47 +400,135 @@ def localize_reply(result: Dict[str, Any], lang: Lang) -> Tuple[str, Dict[str, A
     if category == "CLARIFICATION_REQUIRED":
         clarify_by_sec = {
             "CHD-1.3": {
-                "hinglish": "Sahi matra ke liye bachche ki umar batayein: 2 mahine se kam mein zinc nahi dete; 2–6 mahine = 10 mg (aadhi goli); 6 mahine–5 saal = 20 mg (1 goli) rozana 14 din tak (CHD-1.3).",
-                "hindi_script": "सही मात्रा के लिए बच्चे की उम्र बताएं: 2 महीने से कम में ज़िंक नहीं देते; 2–6 महीने = 10 mg (आधी गोली); 6 महीने–5 साल = 20 mg (1 गोली) रोज़ाना 14 दिन तक (CHD-1.3)।",
-                "tenglish": "Sariyaina dose kosam bidda vayasu cheppandi: 2 nelala lopu ivvaru; 2–6 nelalu = 10 mg (sagam tablet); 6 nelalu–5 samvatsaralu = 20 mg (1 tablet) roju 14 rojulu (CHD-1.3).",
-                "telugu_script": "సరైన మోతాదు కోసం బిడ్డ వయసు చెప్పండి: 2 నెలల లోపు జింక్ ఇవ్వరు; 2–6 నెలలు = 10 mg (సగం మాత్ర); 6 నెలలు–5 సంవత్సరాలు = 20 mg (1 మాత్ర) రోజుకు 14 రోజులు (CHD-1.3).",
-                "marathi_script": f"अचूक प्रमाणासाठी बाळाचे वय सांगा: 2 महिन्यांपेक्षा लहान बाळाला देऊ नये; 2–6 महिने = 10 mg (अर्धी गोळी); 6 महिने–5 वर्षे = 20 mg (1 गोळी) दररोज 14 दिवस ({cite_str}).",
-                "bengali_script": f"সঠিক মাত্রার জন্য শিশুর বয়স জানান: ২ মাসের কম বয়সে নয়; ২–৬ মাস = ১০ mg (আধখানা ট্যাবলেট); ৬ মাস–৫ বছর = ২০ mg (১টি ট্যাবলেট) প্রতিদিন ১৪ দিন ({cite_str})।",
+                "hinglish": (
+                    "Sahi matra ke liye bachche ki umar batayein: 2 mahine se kam mein zinc nahi dete; "
+                    "2–6 mahine = 10 mg (aadhi goli); "
+                    "6 mahine–5 saal = 20 mg (1 goli) rozana 14 din tak (CHD-1.3)."
+                ),
+                "hindi_script": (
+                    "सही मात्रा के लिए बच्चे की उम्र बताएं: 2 महीने से कम में ज़िंक नहीं देते; "
+                    "2–6 महीने = 10 mg (आधी गोली); "
+                    "6 महीने–5 साल = 20 mg (1 गोली) रोज़ाना 14 दिन तक (CHD-1.3)।"
+                ),
+                "tenglish": (
+                    "Sariyaina dose kosam bidda vayasu cheppandi: 2 nelala lopu ivvaru; "
+                    "2–6 nelalu = 10 mg (sagam tablet); 6 nelalu–5 samvatsaralu = 20 mg (1 tablet) "
+                    "roju 14 rojulu (CHD-1.3)."
+                ),
+                "telugu_script": (
+                    "సరైన మోతాదు కోసం బిడ్డ వయసు చెప్పండి: 2 నెలల లోపు జింక్ ఇవ్వరు; "
+                    "2–6 నెలలు = 10 mg (సగం మాత్ర); 6 నెలలు–5 సంవత్సరాలు = 20 mg (1 మాత్ర) "
+                    "రోజుకు 14 రోజులు (CHD-1.3)."
+                ),
+                "marathi_script": (
+                    "अचूक प्रमाणासाठी बाळाचे वय सांगा: 2 महिन्यांपेक्षा लहान बाळाला देऊ नये; "
+                    "2–6 महिने = 10 mg (अर्धी गोळी); 6 महिने–5 वर्षे = 20 mg (1 गोळी) "
+                    f"दररोज 14 दिवस ({cite_str})."
+                ),
+                "bengali_script": (
+                    "সঠিক মাত্রার জন্য শিশুর বয়স জানান: ২ মাসের কম বয়সে নয়; "
+                    "২–৬ মাস = ১০ mg (আধখানা ট্যাবলেট); ৬ মাস–৫ বছর = ২০ mg (১টি ট্যাবলেট) "
+                    f"প্রতিদিন ১৪ দিন ({cite_str})।"
+                ),
             },
             "CHD-3.1": {
-                "hinglish": "Sahi niyam ke liye bachche ki umar batayein: tez saans ki seema 2 mahine se kam mein >=60/min, 2–12 mahine mein >=50/min, aur 12 mahine–5 saal mein >=40/min hai (CHD-3.1).",
-                "hindi_script": "सही नियम के लिए बच्चे की उम्र बताएं: तेज़ साँस की सीमा 2 महीने से कम में >=60/मिनट, 2–12 महीने में >=50/मिनट, और 12 महीने–5 साल में >=40/मिनट है (CHD-3.1)।",
-                "tenglish": "Sariyaina rule kosam bidda vayasu cheppandi: vegamga swasa 2 nelala lopu >=60/min, 2–12 nelalu >=50/min, mariyu 12 nelalu–5 yellu >=40/min (CHD-3.1).",
-                "telugu_script": "సరైన నియమం కోసం బిడ్డ వయసు చెప్పండి: వేగంగా శ్వాస 2 నెలల లోపు >=60/నిమిషం, 2–12 నెలలు >=50/నిమిషం, మరియు 12 నెలలు–5 సంవత్సరాలు >=40/నిమిషం (CHD-3.1).",
-                "marathi_script": f"अचूक नियमासाठी बाळाचे वय सांगा: वेगवान श्वास 2 महिन्यांपेक्षा लहान >=60/मिनिट, 2–12 महिने >=50/मिनिट, 12 महिने–5 वर्षे >=40/मिनिट ({cite_str}).",
-                "bengali_script": f"সঠিক নিয়মের জন্য শিশুর বয়স জানান: দ্রুত শ্বাস ২ মাসের কম >=৬০/মিনিট, ২–১২ মাস >=৫০/মিনিট, ১২ মাস–৫ বছর >=৪০/মিনিট ({cite_str})।",
+                "hinglish": (
+                    "Sahi niyam ke liye bachche ki umar batayein: tez saans ki seema 2 mahine se kam mein >=60/min, "
+                    "2–12 mahine mein >=50/min, aur 12 mahine–5 saal mein >=40/min hai (CHD-3.1)."
+                ),
+                "hindi_script": (
+                    "सही नियम के लिए बच्चे की उम्र बताएं: तेज़ साँस की सीमा 2 महीने से कम में >=60/मिनट, "
+                    "2–12 महीने में >=50/मिनट, और 12 महीने–5 साल में >=40/मिनट है (CHD-3.1)।"
+                ),
+                "tenglish": (
+                    "Sariyaina rule kosam bidda vayasu cheppandi: vegamga swasa 2 nelala lopu >=60/min, "
+                    "2–12 nelalu >=50/min, mariyu 12 nelalu–5 yellu >=40/min (CHD-3.1)."
+                ),
+                "telugu_script": (
+                    "సరైన నియమం కోసం బిడ్డ వయసు చెప్పండి: వేగంగా శ్వాస 2 నెలల లోపు >=60/నిమిషం, "
+                    "2–12 నెలలు >=50/నిమిషం, మరియు 12 నెలలు–5 సంవత్సరాలు >=40/నిమిషం (CHD-3.1)."
+                ),
+                "marathi_script": (
+                    "अचूक नियमासाठी बाळाचे वय सांगा: वेगवान श्वास 2 महिन्यांपेक्षा लहान >=60/मिनिट, "
+                    f"2–12 महिने >=50/मिनिट, 12 महिने–5 वर्षे >=40/मिनिट ({cite_str})."
+                ),
+                "bengali_script": (
+                    "সঠিক নিয়মের জন্য শিশুর বয়স জানান: দ্রুত শ্বাস ২ মাসের কম >=৬০/মিনিট, "
+                    f"২–১২ মাস >=৫০/মিনিট, ১২ মাস–৫ বছর >=৪০/মিনিট ({cite_str})।"
+                ),
             },
             "ANC-3.1": {
-                "hinglish": "Garbhavastha ka mahina/trimester batayein: 1st/3rd trimester mein anaemia 11.0 g/dL se kam (mild 10.0–10.9, moderate 7.0–9.9); 2nd trimester mein 10.5 g/dL se kam (mild 9.5–10.4, moderate 7.0–9.4) par maana jaata hai (ANC-3.1).",
-                "hindi_script": "गर्भावस्था का महीना/तिमाही बताएं: 1st/3rd तिमाही में एनीमिया 11.0 g/dL से कम (हल्का 10.0–10.9, मध्यम 7.0–9.9); 2nd तिमाही में 10.5 g/dL से कम (हल्का 9.5–10.4, मध्यम 7.0–9.4) माना जाता है (ANC-3.1)।",
-                "tenglish": "Pregnancy nela/trimester cheppandi: 1st/3rd trimester lo anaemia 11.0 g/dL kanna takkuva (mild 10.0–10.9, moderate 7.0–9.9); 2nd trimester lo 10.5 g/dL kanna takkuva (mild 9.5–10.4, moderate 7.0–9.4) (ANC-3.1).",
-                "telugu_script": "గర్భధారణ నెల/త్రైమాసికం చెప్పండి: 1st/3rd త్రైమాసికంలో రక్తహీనత 11.0 g/dL కంటే తక్కువ (mild 10.0–10.9, moderate 7.0–9.9); 2nd త్రైమాసికంలో 10.5 g/dL కంటే తక్కువ (mild 9.5–10.4, moderate 7.0–9.4) (ANC-3.1).",
-                "marathi_script": f"गर्भधारणेचा महिना/तिमाही सांगा: 1ल्या/3ऱ्या तिमाहीत 11.0 g/dL पेक्षा कमी आणि 2ऱ्या तिमाहीत 10.5 g/dL पेक्षा कमी असल्यास रक्तक्षय मानला जातो ({cite_str}).",
-                "bengali_script": f"গর্ভাবস্থার মাস/ত্রৈমাসিক জানান: ১ম/৩য় ত্রৈমাসিকে ১১.০ g/dL-এর কম এবং ২য় ত্রৈমাসিকে ১০.৫ g/dL-এর কম হলে অ্যানিমিয়া ধরা হয় ({cite_str})।",
+                "hinglish": (
+                    "Garbhavastha ka mahina/trimester batayein: 1st/3rd trimester mein anaemia 11.0 g/dL se kam "
+                    "(mild 10.0–10.9, moderate 7.0–9.9); 2nd trimester mein 10.5 g/dL se kam "
+                    "(mild 9.5–10.4, moderate 7.0–9.4) par maana jaata hai (ANC-3.1)."
+                ),
+                "hindi_script": (
+                    "गर्भावस्था का महीना/तिमाही बताएं: 1st/3rd तिमाही में एनीमिया 11.0 g/dL से कम "
+                    "(हल्का 10.0–10.9, मध्यम 7.0–9.9); 2nd तिमाही में 10.5 g/dL से कम "
+                    "(हल्का 9.5–10.4, मध्यम 7.0–9.4) माना जाता है (ANC-3.1)।"
+                ),
+                "tenglish": (
+                    "Pregnancy nela/trimester cheppandi: 1st/3rd trimester lo anaemia 11.0 g/dL kanna takkuva "
+                    "(mild 10.0–10.9, moderate 7.0–9.9); 2nd trimester lo 10.5 g/dL kanna takkuva "
+                    "(mild 9.5–10.4, moderate 7.0–9.4) (ANC-3.1)."
+                ),
+                "telugu_script": (
+                    "గర్భధారణ నెల/త్రైమాసికం చెప్పండి: 1st/3rd త్రైమాసికంలో రక్తహీనత 11.0 g/dL కంటే తక్కువ "
+                    "(mild 10.0–10.9, moderate 7.0–9.9); 2nd త్రైమాసికంలో 10.5 g/dL కంటే తక్కువ "
+                    "(mild 9.5–10.4, moderate 7.0–9.4) (ANC-3.1)."
+                ),
+                "marathi_script": (
+                    "गर्भधारणेचा महिना/तिमाही सांगा: 1ल्या/3ऱ्या तिमाहीत 11.0 g/dL पेक्षा कमी आणि "
+                    f"2ऱ्या तिमाहीत 10.5 g/dL पेक्षा कमी असल्यास रक्तक्षय मानला जातो ({cite_str})."
+                ),
+                "bengali_script": (
+                    "গর্ভাবস্থার মাস/ত্রৈমাসিক জানান: ১ম/৩য় ত্রৈমাসিকে ১১.০ g/dL-এর কম এবং "
+                    f"২য় ত্রৈমাসিকে ১০.৫ g/dL-এর কম হলে অ্যানিমিয়া ধরা হয় ({cite_str})।"
+                ),
             },
             "ANC-4.2": {
-                "hinglish": "Kripya BP check karein aur yeh dekh lein ki chehre/haath par sujan ya tej sar dard na ho: sirf pairon mein halki sujan aur normal BP aakhiri mahinon mein aam baat hai (ANC-4.2).",
-                "hindi_script": "कृपया BP जाँचें और सुनिश्चित करें कि चेहरे/हाथ पर सूजन या तेज़ सिर दर्द न हो: केवल पैरों में हल्की सूजन और सामान्य BP अंतिम महीनों में सामान्य बात है (ANC-4.2)।",
-                "tenglish": "Dayachesi BP check cheyandi mariyu mukham/chethula vaapu leda tivra thala noppi ledu ani chudandi: normal BP tho kevalam kaalla vaapu late pregnancy lo sahajam (ANC-4.2).",
-                "telugu_script": "దయచేసి BP పరీక్షించండి మరియు ముఖం/చేతుల వాపు లేదా తీవ్రమైన తలనొప్పि లేదని నిర్ధారించండి: సాధారణ BP తో కేవలం కాళ్లలో స్వల్ప వాపు చివరి నెలల్లో సాధారణం (ANC-4.2).",
-                "marathi_script": f"कृपया BP तपासा आणि चेहरा/हातावर सूज किंवा तीव्र डोकेदुखी नसल्याची खात्री करा: फक्त पायांवर सौम्य सूज आणि सामान्य BP ही शेवटच्या महिन्यांत सामान्य गोष्ट आहे ({cite_str}).",
-                "bengali_script": f"অনুগ্রহ করে BP পরীক্ষা করুন এবং মুখ/হাতে ফোলা বা তীব্র মাথাব্যথা নেই তা নিশ্চিত করুন: স্বাভাবিক BP সহ শুধু পায়ে হালকা ফোলা শেষের দিকে স্বাভাবিক ({cite_str})।",
+                "hinglish": (
+                    "Kripya BP check karein aur yeh dekh lein ki chehre/haath par sujan ya tej sar dard na ho: "
+                    "sirf pairon mein halki sujan aur normal BP aakhiri mahinon mein aam baat hai (ANC-4.2)."
+                ),
+                "hindi_script": (
+                    "कृपया BP जाँचें और सुनिश्चित करें कि चेहरे/हाथ पर सूजन या तेज़ सिर दर्द न हो: "
+                    "केवल पैरों में हल्की सूजन और सामान्य BP अंतिम महीनों में सामान्य बात है (ANC-4.2)।"
+                ),
+                "tenglish": (
+                    "Dayachesi BP check cheyandi mariyu mukham/chethula vaapu leda "
+                    "tivra thala noppi ledu ani chudandi: "
+                    "normal BP tho kevalam kaalla vaapu late pregnancy lo sahajam (ANC-4.2)."
+                ),
+                "telugu_script": (
+                    "దయచేసి BP పరీక్షించండి మరియు ముఖం/చేతుల వాపు లేదా తీవ్రమైన తలనొప్పि లేదని నిర్ధారించండి: "
+                    "సాధారణ BP తో కేవలం కాళ్లలో స్వల్ప వాపు చివరి నెలల్లో సాధారణం (ANC-4.2)."
+                ),
+                "marathi_script": (
+                    "कृपया BP तपासा आणि चेहरा/हातावर सूज किंवा तीव्र डोकेदुखी नसल्याची खात्री करा: "
+                    f"फक्त पायांवर सौम्य सूज आणि सामान्य BP ही शेवटच्या महिन्यांत सामान्य गोष्ट आहे ({cite_str})."
+                ),
+                "bengali_script": (
+                    "অনুগ্রহ করে BP পরীক্ষা করুন এবং মুখ/হাতে ফোলা বা তীব্র মাথাব্যথা নেই তা নিশ্চিত করুন: "
+                    f"স্বাভাবিক BP সহ শুধু পায়ে হালকা ফোলা শেষের দিকে স্বাভাবিক ({cite_str})।"
+                ),
             },
         }
         if top_id in clarify_by_sec and lang in clarify_by_sec[top_id]:
             return clarify_by_sec[top_id][lang], meta
         templates = {
-            "hinglish": f"Sahi dose/niyam batane ke liye kripya poori jaankari dein (jaise umar, wajan ya reading) ({cite_str}).",
-            "hindi_script": f"सही नियम बताने के लिए कृपया अधिक जानकारी दें (जैसे उम्र, वजन या रीडिंग) ({cite_str})।",
-            "marathi_script": f"अचूक नियम सांगण्यासाठी कृपया अधिक माहिती द्या (उदा. वय, वजन किंवा रीडिंग) ({cite_str}).",
-            "bengali_script": f"সঠিক নিয়ম জানাতে অনুগ্রহ করে আরও তথ্য দিন (যেমন বয়স, ওজন বা রিডিং) ({cite_str})।",
-            "tenglish": f"Sariyaina rule cheppadaniki dayachesi vayasu, baruvu leda reading vivaralu ivvandi ({cite_str}).",
-            "telugu_script": f"సరైన నియమం చెప్పడానికి దయచేసి వయస్సు, బరువు లేదా రీడింగ్ వివరాలు ఇవ్వండి ({cite_str}).",
+            "hinglish": (
+                "Sahi dose/niyam batane ke liye kripya poori jaankari dein "
+                f"(jaise umar, wajan ya reading) ({cite_str})."
+            ),
+            "hindi_script": (f"सही नियम बताने के लिए कृपया अधिक जानकारी दें (जैसे उम्र, वजन या रीडिंग) ({cite_str})।"),
+            "marathi_script": (f"अचूक नियम सांगण्यासाठी कृपया अधिक माहिती द्या (उदा. वय, वजन किंवा रीडिंग) ({cite_str})."),
+            "bengali_script": (f"সঠিক নিয়ম জানাতে অনুগ্রহ করে আরও তথ্য দিন (যেমন বয়স, ওজন বা রিডিং) ({cite_str})।"),
+            "tenglish": (
+                f"Sariyaina rule cheppadaniki dayachesi vayasu, baruvu leda reading vivaralu ivvandi ({cite_str})."
+            ),
+            "telugu_script": (f"సరైన నియమం చెప్పడానికి దయచేసి వయస్సు, బరువు లేదా రీడింగ్ వివరాలు ఇవ్వండి ({cite_str})."),
         }
         return templates[lang], meta
 

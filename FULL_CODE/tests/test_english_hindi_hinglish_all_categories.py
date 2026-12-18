@@ -24,14 +24,8 @@ BENGALI_RE = re.compile(r"[\u0980-\u09FF]")
 
 @pytest.fixture(scope="module")
 def offline_bot() -> Assistant:
-    if (
-        not (EMB_DIR / EMB_ONNX_FILE).is_file()
-        or not TOKENIZER_FILE.is_file()
-        or not (INDEX / "faiss.index").is_file()
-    ):
-        pytest.skip(
-            "Requires local E5 ONNX model, tokenizer, and FAISS index not tracked in git"
-        )
+    if not (EMB_DIR / EMB_ONNX_FILE).is_file() or not TOKENIZER_FILE.is_file() or not (INDEX / "faiss.index").is_file():
+        pytest.skip("Requires local E5 ONNX model, tokenizer, and FAISS index not tracked in git")
     return Assistant(use_llm=False, require_human_approval=False)
 
 
@@ -43,24 +37,14 @@ def _ask_localized(bot: Assistant, question: str) -> tuple[dict, str, str]:
 
 
 def _assert_matches_output_language(localized: str, expected_lang: str) -> None:
-    assert not TELUGU_RE.search(localized), (
-        f"Unexpected Telugu script in {expected_lang} reply: {localized}"
-    )
-    assert not BENGALI_RE.search(localized), (
-        f"Unexpected Bengali script in {expected_lang} reply: {localized}"
-    )
+    assert not TELUGU_RE.search(localized), f"Unexpected Telugu script in {expected_lang} reply: {localized}"
+    assert not BENGALI_RE.search(localized), f"Unexpected Bengali script in {expected_lang} reply: {localized}"
     if expected_lang == "hindi_script":
-        assert DEVANAGARI_RE.search(localized), (
-            f"Expected Devanagari Hindi reply, got: {localized}"
-        )
+        assert DEVANAGARI_RE.search(localized), f"Expected Devanagari Hindi reply, got: {localized}"
     elif expected_lang == "hinglish":
-        assert not DEVANAGARI_RE.search(localized), (
-            f"Expected Roman Hinglish reply, got Devanagari: {localized}"
-        )
+        assert not DEVANAGARI_RE.search(localized), f"Expected Roman Hinglish reply, got Devanagari: {localized}"
     else:
-        assert not DEVANAGARI_RE.search(localized), (
-            f"Expected English reply, got Devanagari: {localized}"
-        )
+        assert not DEVANAGARI_RE.search(localized), f"Expected English reply, got Devanagari: {localized}"
 
 
 @pytest.mark.parametrize(

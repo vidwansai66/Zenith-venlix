@@ -11,6 +11,7 @@ dist/
 __pycache__/
 *.pyc
 .pytest_cache/
+.ruff_cache/
 .ipynb_checkpoints/
 *.gguf
 *.onnx

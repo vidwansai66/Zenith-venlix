@@ -1,0 +1,12 @@
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["pack", "frontend", "index", ".ruff_cache"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+# Data modules: verbatim protocol quotes and reviewed translation strings must stay on one line each.
+"api/multilingual_sections.py" = ["E501"]
+"ai/danger_rules.py" = ["E501"]

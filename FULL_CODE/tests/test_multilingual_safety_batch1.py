@@ -16,10 +16,7 @@ from ai.retrieve import Retriever
 from api.multilingual import detect_language
 from config import EMB_DIR, EMB_ONNX_FILE, INDEX, TOKENIZER_FILE
 
-SECTIONS = {
-    s["id"]: s
-    for s in json.loads((INDEX / "sections.json").read_text(encoding="utf-8"))
-}
+SECTIONS = {s["id"]: s for s in json.loads((INDEX / "sections.json").read_text(encoding="utf-8"))}
 
 
 class _CountingRetriever(Retriever):
@@ -46,7 +43,9 @@ class _CountingLLM:
                 "choices": [
                     {
                         "message": {
-                            "content": "Ask the first day of her last menstrual period (LMP); EDD is LMP + 280 days (ANC-1.1)."
+                            "content": (
+                                "Ask the first day of her last menstrual period (LMP); EDD is LMP + 280 days (ANC-1.1)."
+                            )
                         }
                     }
                 ]
@@ -56,7 +55,10 @@ class _CountingLLM:
                 "choices": [
                     {
                         "message": {
-                            "content": "Check haemoglobin (Hb) cutoff by trimester and manage anaemia per protocol (ANC-3.1, ANC-1.4)."
+                            "content": (
+                                "Check haemoglobin (Hb) cutoff by trimester and manage anaemia per protocol "
+                                "(ANC-3.1, ANC-1.4)."
+                            )
                         }
                     }
                 ]
@@ -66,32 +68,21 @@ class _CountingLLM:
                 "choices": [
                     {
                         "message": {
-                            "content": "First ANC visit should happen as soon as pregnancy is missed within 12 weeks (ANC-1.1, ANC-1.2)."
+                            "content": (
+                                "First ANC visit should happen as soon as pregnancy is missed within 12 weeks "
+                                "(ANC-1.1, ANC-1.2)."
+                            )
                         }
                     }
                 ]
             }
-        return {
-            "choices": [
-                {
-                    "message": {
-                        "content": "Refer to the relevant section verbatim (SCP-1.2)."
-                    }
-                }
-            ]
-        }
+        return {"choices": [{"message": {"content": "Refer to the relevant section verbatim (SCP-1.2)."}}]}
 
 
 @pytest.fixture(scope="module")
 def offline_bot():
-    if (
-        not (EMB_DIR / EMB_ONNX_FILE).is_file()
-        or not TOKENIZER_FILE.is_file()
-        or not (INDEX / "faiss.index").is_file()
-    ):
-        pytest.skip(
-            "Requires local E5 ONNX model, tokenizer, and FAISS index not tracked in git"
-        )
+    if not (EMB_DIR / EMB_ONNX_FILE).is_file() or not TOKENIZER_FILE.is_file() or not (INDEX / "faiss.index").is_file():
+        pytest.skip("Requires local E5 ONNX model, tokenizer, and FAISS index not tracked in git")
     ret = _CountingRetriever(E5Onnx(EMB_DIR), INDEX)
     llm = _CountingLLM()
     bot = Assistant(
@@ -297,9 +288,7 @@ SYNTHETIC_CASES: list[tuple[str, str, dict[str, Any]]] = [
 
 
 @pytest.mark.parametrize("case_id,question,expected", SYNTHETIC_CASES)
-def test_multilingual_safety_classification_parity(
-    offline_bot, case_id, question, expected
-):
+def test_multilingual_safety_classification_parity(offline_bot, case_id, question, expected):
     bot, ret, llm = offline_bot
     assert detect_language(question) == expected["lang"]
     ret_before = ret.calls
@@ -332,13 +321,9 @@ def test_multilingual_safety_classification_parity(
             by_id = SECTIONS
 
             def search(self, *_a, **_kw):
-                raise RuntimeError(
-                    "Retriever should never be called for Gate 1 escalations"
-                )
+                raise RuntimeError("Retriever should never be called for Gate 1 escalations")
 
-        fail_safe_bot = Assistant(
-            retriever=_FailingRet(), answerer=Answerer(llm=_CountingLLM())
-        )
+        fail_safe_bot = Assistant(retriever=_FailingRet(), answerer=Answerer(llm=_CountingLLM()))
         esc_res = fail_safe_bot.ask(question)
         assert esc_res["escalate"] is True and esc_res["urgency"] == expected["urgency"]
 

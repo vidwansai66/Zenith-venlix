@@ -34,13 +34,9 @@ DATA = DATA_DIR
 MODELS = ROOT / "models"
 INDEX = FULL_CODE_DIR / "index"  # rebuilt by: python -m ai.build_index
 
-LLM_PATH = (
-    MODELS / "Qwen__Qwen2.5-0.5B-Instruct-GGUF" / "qwen2.5-0.5b-instruct-q4_k_m.gguf"
-)
+LLM_PATH = MODELS / "Qwen__Qwen2.5-0.5B-Instruct-GGUF" / "qwen2.5-0.5b-instruct-q4_k_m.gguf"
 EMB_DIR = MODELS / "e5_onnx"
-_DEFAULT_EMB_ONNX = (
-    "model_int8.onnx" if (EMB_DIR / "model_int8.onnx").exists() else "model.onnx"
-)
+_DEFAULT_EMB_ONNX = "model_int8.onnx" if (EMB_DIR / "model_int8.onnx").exists() else "model.onnx"
 EMB_ONNX_FILE = os.getenv("H5_EMB_ONNX", _DEFAULT_EMB_ONNX)
 TOKENIZER_FILE = EMB_DIR / "tokenizer.json"
 

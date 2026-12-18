@@ -21,13 +21,9 @@ from data_engine.loader import (
 
 
 def _require_data_files(*names: str) -> None:
-    missing = [
-        str(DATA_DIR / name) for name in names if not (DATA_DIR / name).is_file()
-    ]
+    missing = [str(DATA_DIR / name) for name in names if not (DATA_DIR / name).is_file()]
     if missing:
-        pytest.skip(
-            f"Requires local data/ files not tracked in git: {', '.join(missing)}"
-        )
+        pytest.skip(f"Requires local data/ files not tracked in git: {', '.join(missing)}")
 
 
 def test_fixed_reference_date():
@@ -43,11 +39,7 @@ def test_required_resources_and_gitignore():
     assert (ROOT / "submission").is_dir()
 
     gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
-    lines = [
-        line.strip()
-        for line in gitignore.splitlines()
-        if line.strip() and not line.strip().startswith("#")
-    ]
+    lines = [line.strip() for line in gitignore.splitlines() if line.strip() and not line.strip().startswith("#")]
     assert "data/" in lines
     assert "*.csv" not in lines
 

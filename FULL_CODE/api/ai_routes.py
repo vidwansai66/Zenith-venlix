@@ -13,7 +13,8 @@ import uuid
 from functools import lru_cache
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, HTTPException, Path as ApiPath, Request
+from fastapi import APIRouter, HTTPException, Request
+from fastapi import Path as ApiPath
 from pydantic import BaseModel, Field, model_validator
 
 from ai.pipeline import Assistant, load_section_lookup
@@ -24,10 +25,7 @@ os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
 
-NOTICE = (
-    "Clinician-assisting tool based on the provided protocols. "
-    "It does not replace the ANM or MO."
-)
+NOTICE = "Clinician-assisting tool based on the provided protocols. It does not replace the ANM or MO."
 
 router = APIRouter(prefix="/v1", tags=["Swasthya Saathi AI Assistant"])
 
@@ -36,18 +34,14 @@ _ASK_LOCK = threading.Lock()
 
 class AskIn(BaseModel):
     question: Optional[str] = Field(default=None, description="Standard question field")
-    question_text: Optional[str] = Field(
-        default=None, description="Frontend AIAskRequest question field"
-    )
+    question_text: Optional[str] = Field(default=None, description="Frontend AIAskRequest question field")
     member_id: Optional[str] = Field(default=None, max_length=64)
 
     @model_validator(mode="after")
     def _validate_question(self) -> "AskIn":
         raw = self.question_text if self.question_text is not None else self.question
         if raw is None or not raw.strip():
-            raise ValueError(
-                "Provide a non-empty 'question' or 'question_text' (2 to 1000 characters)."
-            )
+            raise ValueError("Provide a non-empty 'question' or 'question_text' (2 to 1000 characters).")
         trimmed = raw.strip()
         if len(trimmed) < 2 or len(trimmed) > 1000:
             raise ValueError("Question length must be between 2 and 1000 characters.")
@@ -111,9 +105,7 @@ def get_section_lookup() -> Dict[str, Dict[str, Any]]:
 def get_assistant() -> Assistant:
     """Create and reuse one shared offline Assistant instance across all HTTP requests."""
     main_mod = sys.modules.get("api.main")
-    assistant_cls = (
-        getattr(main_mod, "Assistant", Assistant) if main_mod is not None else Assistant
-    )
+    assistant_cls = getattr(main_mod, "Assistant", Assistant) if main_mod is not None else Assistant
     return assistant_cls(
         use_llm=os.getenv("USE_LLM", "1") == "1",
         require_human_approval=False,
@@ -147,9 +139,7 @@ def _section_lookup(request: Request, bot: Any = None) -> Dict[str, Dict[str, An
 @router.get("/health", response_model=HealthOut)
 def ai_health(request: Request) -> HealthOut:
     sections = get_section_lookup()
-    has_override = (
-        request.app.dependency_overrides.get(_ORIGINAL_GET_ASSISTANT) is not None
-    )
+    has_override = request.app.dependency_overrides.get(_ORIGINAL_GET_ASSISTANT) is not None
     was_monkeypatched = get_assistant is not _ORIGINAL_GET_ASSISTANT
     already_loaded = _ORIGINAL_GET_ASSISTANT.cache_info().currsize > 0
     lazy_mode = os.getenv("H5_LAZY_LOAD", "0") == "1"
@@ -196,11 +186,7 @@ def ask_assistant(body: AskIn, request: Request) -> AskOut:
 
     by_id = _section_lookup(request, bot) or get_section_lookup()
     cited_ids = list(result.get("cited_section_ids") or result.get("source_ids") or [])
-    cites = [
-        Citation(id=sid, title=str(by_id[sid].get("title", "")))
-        for sid in cited_ids
-        if sid in by_id
-    ]
+    cites = [Citation(id=sid, title=str(by_id[sid].get("title", ""))) for sid in cited_ids if sid in by_id]
 
     category = str(result.get("category") or "")
     urgency = result.get("urgency")
@@ -212,9 +198,7 @@ def ask_assistant(body: AskIn, request: Request) -> AskOut:
         redirect_target = "PHC Medical Officer / Supervising ANM"
     elif escalate:
         redirect_target = (
-            "PHC Medical Officer (Same Day)"
-            if urgency == "SAME_DAY_MO"
-            else f"{REFERRAL_FACILITY} (108/102)"
+            "PHC Medical Officer (Same Day)" if urgency == "SAME_DAY_MO" else f"{REFERRAL_FACILITY} (108/102)"
         )
 
     localized_answer, lang_meta = localize_reply(result, lang)
@@ -274,9 +258,7 @@ def get_protocol_section(
                 break
 
     if sec is None:
-        raise HTTPException(
-            status_code=404, detail=f"Protocol section '{sid}' not found."
-        )
+        raise HTTPException(status_code=404, detail=f"Protocol section '{sid}' not found.")
 
     sec_id = str(sec.get("id", sid))
     text = str(sec.get("text", ""))

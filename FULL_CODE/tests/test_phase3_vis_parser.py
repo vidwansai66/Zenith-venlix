@@ -50,10 +50,7 @@ def test_parse_real_vis_protocol_tables_and_metadata():
     }
 
     # VIS-2.1 ANC windows
-    assert [
-        (r.item, r.opens_days_since_lmp, r.closes_days_since_lmp)
-        for r in spec.anc_rules
-    ] == [
+    assert [(r.item, r.opens_days_since_lmp, r.closes_days_since_lmp) for r in spec.anc_rules] == [
         ("ANC-1", 0, 84),
         ("ANC-2", 98, 182),
         ("ANC-3", 196, 238),
@@ -63,11 +60,7 @@ def test_parse_real_vis_protocol_tables_and_metadata():
     # VIS-3.1 vaccines match cleaner.CANONICAL_VACCINES exactly
     assert tuple(v.item for v in spec.vaccine_rules) == CANONICAL_VACCINES
     hepb0 = next(v for v in spec.vaccine_rules if v.item == "HepB-0")
-    assert (
-        hepb0.due_from_age_days == 0
-        and hepb0.not_after_age_days == 0
-        and hepb0.previous_dose is None
-    )
+    assert hepb0.due_from_age_days == 0 and hepb0.not_after_age_days == 0 and hepb0.previous_dose is None
     dpt_b1 = next(v for v in spec.vaccine_rules if v.item == "DPT-B1")
     assert (
         dpt_b1.due_from_age_days,
@@ -130,17 +123,12 @@ def test_detects_missing_section_and_duplicate_section_id():
     missing_sec = raw.replace("### VIS-4.1 HBNC visit days", "### VIS-9.9 Unknown")
     spec = parse_vis_markdown(missing_sec, strict=False)
     assert not spec.is_valid
-    assert any(
-        i.code == "MISSING_SECTION" and i.section_id == "VIS-4.1" for i in spec.issues
-    )
+    assert any(i.code == "MISSING_SECTION" and i.section_id == "VIS-4.1" for i in spec.issues)
 
     dup_sec = raw + "\n### VIS-2.1 Duplicate\n"
     spec_dup = parse_vis_markdown(dup_sec, strict=False)
     assert not spec_dup.is_valid
-    assert any(
-        i.code == "DUPLICATE_SECTION_ID" and i.section_id == "VIS-2.1"
-        for i in spec_dup.issues
-    )
+    assert any(i.code == "DUPLICATE_SECTION_ID" and i.section_id == "VIS-2.1" for i in spec_dup.issues)
 
 
 @_SKIP_NO_VIS

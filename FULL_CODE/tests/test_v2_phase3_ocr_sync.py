@@ -23,12 +23,8 @@ def test_sync_accepts_human_verified_observations_idempotently_and_rejects_unver
     )
     missing = [str(p) for p in required if not p.is_file()]
     if missing:
-        pytest.skip(
-            f"Requires local data/ files not tracked in git: {', '.join(missing)}"
-        )
-    store = ServerSyncStore(
-        db_path=tmp_path / "sync_p3.sqlite", secret="phase3-test-secret"
-    )
+        pytest.skip(f"Requires local data/ files not tracked in git: {', '.join(missing)}")
+    store = ServerSyncStore(db_path=tmp_path / "sync_p3.sqlite", secret="phase3-test-secret")
     svc = VisitDataService()
     ashas = svc.list_ashas()
     a1 = ashas[0]["asha_id"]

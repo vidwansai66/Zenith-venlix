@@ -17,9 +17,7 @@ def test_check_h5_package_passes_on_repo() -> None:
 def test_check_h5_package_flags_unexpected_top_level_file(tmp_path: Path) -> None:
     # Build minimal valid tree with one stray top-level file
     (tmp_path / "README.md").write_text("# Test\n", encoding="utf-8")
-    (tmp_path / ".gitignore").write_text(
-        "data/\nmodels/\n.env\n*.gguf\n*.onnx\n", encoding="utf-8"
-    )
+    (tmp_path / ".gitignore").write_text("data/\nmodels/\n.env\n*.gguf\n*.onnx\n", encoding="utf-8")
     fc = tmp_path / "FULL_CODE"
     pack = fc / "pack"
     for rel in (
@@ -71,9 +69,7 @@ def test_check_h5_package_flags_unexpected_top_level_file(tmp_path: Path) -> Non
         for i in range(200)
     ]
     (sub / "H5_answers.jsonl").write_text("\n".join(ans_lines) + "\n", encoding="utf-8")
-    (sub / "H5_visit_list.csv").write_text(
-        "member_id,due_item,priority\nM1,ANC-1,1\n", encoding="utf-8"
-    )
+    (sub / "H5_visit_list.csv").write_text("member_id,due_item,priority\nM1,ANC-1,1\n", encoding="utf-8")
     (sub / "H5_footprint.json").write_text(
         json.dumps(
             {

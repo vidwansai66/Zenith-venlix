@@ -90,12 +90,10 @@ def encrypt_ble_frame(
     gateway_id: str,
 ) -> Dict[str, str]:
     """Produce an authenticated encrypted BLE frame (HMAC-SHA256 + SHA256-CTR stream)."""
-    plaintext = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode(
-        "utf-8"
-    )
+    plaintext = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     nonce = secrets.token_bytes(16)
     stream = _derive_keystream(shared_key, nonce, len(plaintext))
-    ciphertext = bytes(a ^ b for a, b in zip(plaintext, stream))
+    ciphertext = bytes(a ^ b for a, b in zip(plaintext, stream, strict=False))
     mac_input = gateway_id.encode("utf-8") + nonce + ciphertext
     tag = hmac.new(shared_key, mac_input, hashlib.sha256).digest()
     return {
@@ -123,5 +121,5 @@ def decrypt_ble_frame(
     if not hmac.compare_digest(tag, expected_tag):
         raise ValueError("BLE frame authentication tag invalid.")
     stream = _derive_keystream(shared_key, nonce, len(ciphertext))
-    plaintext = bytes(a ^ b for a, b in zip(ciphertext, stream))
+    plaintext = bytes(a ^ b for a, b in zip(ciphertext, stream, strict=False))
     return json.loads(plaintext.decode("utf-8"))

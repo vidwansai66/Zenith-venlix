@@ -1,7 +1,9 @@
 """Tests for grounded offline Answerer (Prompt 4)."""
 
 import sys
+
 import pytest
+
 from ai.answer import INSUFFICIENT_FALLBACK, Answerer, grounded
 
 
@@ -23,7 +25,9 @@ SAMPLE_SECTIONS = [
     {
         "id": "ANC-1.2",
         "title": "Minimum four ANC check-ups",
-        "text": "Every pregnant woman should have at least four ANC check-ups. 3rd check-up is between 28 and 34 weeks.",
+        "text": (
+            "Every pregnant woman should have at least four ANC check-ups. 3rd check-up is between 28 and 34 weeks."
+        ),
         "doc": "01_ANC_antenatal_care",
     },
     {
@@ -38,9 +42,7 @@ SAMPLE_SECTIONS = [
 def test_grounded_validation_blocks_hallucinated_numbers_and_ids():
     assert grounded("3rd ANC is between 28 and 34 weeks (ANC-1.2).", SAMPLE_SECTIONS)
     assert not grounded("Give 500 mg tablet now (ANC-1.2).", SAMPLE_SECTIONS)
-    assert not grounded(
-        "3rd ANC is between 28 and 34 weeks (FAKE-9.9).", SAMPLE_SECTIONS
-    )
+    assert not grounded("3rd ANC is between 28 and 34 weeks (FAKE-9.9).", SAMPLE_SECTIONS)
     assert not grounded("NOT_IN_PROTOCOL", SAMPLE_SECTIONS)
     assert not grounded("", SAMPLE_SECTIONS)
 
@@ -87,34 +89,26 @@ def test_answerer_handles_missing_model_and_runtime_errors(tmp_path):
 
     ans_missing = Answerer(llm_path=tmp_path / "missing.gguf", require_llm=False)
     assert ans_missing.load_error
-    out_safe = ans_missing.answer(
-        "3rd ANC kab hota hai?", SAMPLE_SECTIONS, allow_extractive_on_llm_error=False
-    )
+    out_safe = ans_missing.answer("3rd ANC kab hota hai?", SAMPLE_SECTIONS, allow_extractive_on_llm_error=False)
     assert out_safe.insufficient and out_safe.error
 
     llm_err = _MockLLM(exc=RuntimeError("CPU inference failed"))
     ans_err = Answerer(llm=llm_err)
-    out_err = ans_err.answer(
-        "3rd ANC kab hota hai?", SAMPLE_SECTIONS, allow_extractive_on_llm_error=False
-    )
+    out_err = ans_err.answer("3rd ANC kab hota hai?", SAMPLE_SECTIONS, allow_extractive_on_llm_error=False)
     assert out_err.insufficient and "CPU inference failed" in out_err.error
 
-    out_fb = ans_err.answer(
-        "3rd ANC kab hota hai?", SAMPLE_SECTIONS, allow_extractive_on_llm_error=True
-    )
+    out_fb = ans_err.answer("3rd ANC kab hota hai?", SAMPLE_SECTIONS, allow_extractive_on_llm_error=True)
     assert not out_fb.insufficient and "28 and 34 weeks" in out_fb.text
     assert "torch" not in sys.modules and "transformers" not in sys.modules
 
 
 def test_ten_key_fact_extractive_coverage_and_grounding():
     import json
+
     from ai.answer import extractive
     from config import INDEX
 
-    by_id = {
-        s["id"]: s
-        for s in json.loads((INDEX / "sections.json").read_text(encoding="utf-8"))
-    }
+    by_id = {s["id"]: s for s in json.loads((INDEX / "sections.json").read_text(encoding="utf-8"))}
 
     # Non-numeric rule ("empty stomach"), ordinal table rows ("36 weeks", "12.5 cm"), and long bullets ("48 hours")
     cases = [
@@ -124,7 +118,10 @@ def test_ten_key_fact_extractive_coverage_and_grounding():
             ["10 minutes"],
         ),
         (
-            "meri beneficiary subah jaldi kaam pe jaati hai, nashta nahi kar paati, calcium goli khali pet de skte h subah subah?",
+            (
+                "meri beneficiary subah jaldi kaam pe jaati hai, nashta nahi kar paati, "
+                "calcium goli khali pet de skte h subah subah?"
+            ),
             ["ANC-2.3", "ANC-2.2"],
             ["empty stomach"],
         ),
@@ -139,17 +136,26 @@ def test_ten_key_fact_extractive_coverage_and_grounding():
             ["36 weeks"],
         ),
         (
-            "sir, ek parivar mazdoori ke liye bahar gaya tha, 13 mahine ka bachcha hai, ghar pe khel raha hai, ek bhi penta nahi laga",
+            (
+                "sir, ek parivar mazdoori ke liye bahar gaya tha, 13 mahine ka bachcha hai, "
+                "ghar pe khel raha hai, ek bhi penta nahi laga"
+            ),
             ["IMM-2.2", "IMM-1.1"],
             ["one year", "1 year"],
         ),
         (
-            "ward 2 me ek bachche ko 9 mahine pe vitamin A ki pehli dose di thi, dusri dose ke baad aage kab kab deni hai?",
+            (
+                "ward 2 me ek bachche ko 9 mahine pe vitamin A ki pehli dose di thi, "
+                "dusri dose ke baad aage kab kab deni hai?"
+            ),
             ["IMM-2.4", "IMM-2.3"],
             ["every 6 months", "9 doses"],
         ),
         (
-            "ek baat poochni thi, meri beneficiary ko Td-1 abhi laga hai, haath pe thoda dard ho raha hai, Td ka doosra tika pregnancy me kitne din baad lagta hai?",
+            (
+                "ek baat poochni thi, meri beneficiary ko Td-1 abhi laga hai, haath pe thoda dard ho raha hai, "
+                "Td ka doosra tika pregnancy me kitne din baad lagta hai?"
+            ),
             ["ANC-2.5", "VIS-2.2"],
             ["4 weeks"],
         ),
@@ -164,12 +170,18 @@ def test_ten_key_fact_extractive_coverage_and_grounding():
             ["pads", "foul-smelling discharge"],
         ),
         (
-            "madam ji, ek beneficiary ka ghar door hai, wahan gaadi nahi milti, JSSK me delivery ke baad ghar wapas chhodne ki suvidha milti hai kya?",
+            (
+                "madam ji, ek beneficiary ka ghar door hai, wahan gaadi nahi milti, "
+                "JSSK me delivery ke baad ghar wapas chhodne ki suvidha milti hai kya?"
+            ),
             ["ANC-5.3", "ANC-5.1"],
             ["48 hours", "free"],
         ),
         (
-            "ANM didi phone nahi utha rahi, ek parivar abhi bahar se laut ke aaya hai, MR-1 chhoot gaya tha, unka bachcha 3 saal ka hai, ghar pe theek hai",
+            (
+                "ANM didi phone nahi utha rahi, ek parivar abhi bahar se laut ke aaya hai, "
+                "MR-1 chhoot gaya tha, unka bachcha 3 saal ka hai, ghar pe theek hai"
+            ),
             ["IMM-2.3", "IMM-3.2"],
             ["5 years"],
         ),

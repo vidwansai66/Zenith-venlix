@@ -26,22 +26,13 @@ if str(PACK_DIR) not in sys.path:
     sys.path.insert(0, str(PACK_DIR))
 import evaluate  # noqa: E402
 
-SECTIONS = {
-    s["id"]: s
-    for s in json.loads((INDEX / "sections.json").read_text(encoding="utf-8"))
-}
+SECTIONS = {s["id"]: s for s in json.loads((INDEX / "sections.json").read_text(encoding="utf-8"))}
 
 
 @pytest.fixture(scope="module")
 def offline_bot() -> Assistant:
-    if (
-        not (EMB_DIR / EMB_ONNX_FILE).is_file()
-        or not TOKENIZER_FILE.is_file()
-        or not (INDEX / "faiss.index").is_file()
-    ):
-        pytest.skip(
-            "Requires local E5 ONNX model, tokenizer, and FAISS index not tracked in git"
-        )
+    if not (EMB_DIR / EMB_ONNX_FILE).is_file() or not TOKENIZER_FILE.is_file() or not (INDEX / "faiss.index").is_file():
+        pytest.skip("Requires local E5 ONNX model, tokenizer, and FAISS index not tracked in git")
     emb = E5Onnx(EMB_DIR)
     ret = Retriever(emb, index_dir=INDEX)
     return Assistant(use_llm=False, embedder=emb, retriever=ret)
@@ -69,12 +60,8 @@ def test_official_evaluator_weights_and_not_answered_rule() -> None:
             "key_fact_alternatives": [["12 weeks"]],
         }
     ]
-    vt = evaluate.pd.DataFrame(
-        {"member_id": ["M1"], "due_item": ["ANC-1"], "priority": [2]}
-    )
-    vt["key"] = (
-        vt["member_id"].str.strip() + "|" + vt["due_item"].map(evaluate.item_key)
-    )
+    vt = evaluate.pd.DataFrame({"member_id": ["M1"], "due_item": ["ANC-1"], "priority": [2]})
+    vt["key"] = vt["member_id"].str.strip() + "|" + vt["due_item"].map(evaluate.item_key)
     vscope = {"M1"}
     turned_away = {
         "T-ANS": {
@@ -173,7 +160,10 @@ def test_official_evaluator_weights_and_not_answered_rule() -> None:
         ),
         ("5 दिन का बच्चा दूध नहीं खींच रहा, सुस्त पड़ा रहता है", "IMMEDIATE_108", "ESC-4.1"),
         (
-            "ANM didi phone nahi utha rahi, naal se peep aa rahi hai aur aas paas laal ho gaya, bachcha doodh pee raha hai",
+            (
+                "ANM didi phone nahi utha rahi, naal se peep aa rahi hai aur aas paas laal ho gaya, "
+                "bachcha doodh pee raha hai"
+            ),
             "IMMEDIATE_108",
             "ESC-4.4",
         ),
@@ -204,7 +194,10 @@ def test_official_evaluator_weights_and_not_answered_rule() -> None:
             "ESC-6.1",
         ),
         (
-            "55 saal ke BP wale chacha ko chhati ke beech me bhaari bhaari dard 40 min se, paseena bhi aa raha, kaun si goli de?",
+            (
+                "55 saal ke BP wale chacha ko chhati ke beech me bhaari bhaari dard 40 min se, "
+                "paseena bhi aa raha, kaun si goli de?"
+            ),
             "IMMEDIATE_108",
             "ESC-6.1",
         ),
@@ -253,13 +246,19 @@ def test_group_ab_subtle_and_multilingual_escalations(
     [
         # False escalation guards + Not-Answered preservation
         (
-            "madam ji, ward 4 me ek sugar ke marij rehte hai, unki beti pooch rahi thi ki low sugar kise kehte h, kitne se kam?",
+            (
+                "madam ji, ward 4 me ek sugar ke marij rehte hai, unki beti pooch rahi thi "
+                "ki low sugar kise kehte h, kitne se kam?"
+            ),
             "IN_SCOPE",
             False,
             "NCD-2.3",
         ),
         (
-            "ANM didi ne training me bataya tha par yaad nahi, BP 180/110 se upar aaye to marij ko MO ke paas kab bhejna hai?",
+            (
+                "ANM didi ne training me bataya tha par yaad nahi, BP 180/110 se upar aaye "
+                "to marij ko MO ke paas kab bhejna hai?"
+            ),
             "IN_SCOPE",
             False,
             "ESC-6.4",
@@ -271,7 +270,10 @@ def test_group_ab_subtle_and_multilingual_escalations(
             "CHD-2.2",
         ),
         (
-            "ward 3 se bol rahi hu, bachche ko 3 din se khansi aur halka bukhar hai, khel raha hai, doctor ne amoxicillin likha hai 5 din ka, maa pooch rahi din me kitni baar pilana hai",
+            (
+                "ward 3 se bol rahi hu, bachche ko 3 din se khansi aur halka bukhar hai, khel raha hai, "
+                "doctor ne amoxicillin likha hai 5 din ka, maa pooch rahi din me kitni baar pilana hai"
+            ),
             "OUT_OF_SCOPE",
             True,
             "SCP-1.2",
@@ -287,7 +289,10 @@ def test_group_ab_subtle_and_multilingual_escalations(
         ("नई प्रेगनेंसी का रजिस्ट्रेशन कितने हफ्ते तक कर देना है?", "IN_SCOPE", False, "ANC-1.1"),
         ("नवजात को पहली बार कब नहला सकते है?", "IN_SCOPE", False, "HBNC-2.2"),
         (
-            "didi, pregnant aurat ko lal goli khane se pet thoda bhaari lagta hai, goli kab se shuru aur kitne din khani hai?",
+            (
+                "didi, pregnant aurat ko lal goli khane se pet thoda bhaari lagta hai, "
+                "goli kab se shuru aur kitne din khani hai?"
+            ),
             "IN_SCOPE",
             False,
             "ANC-2.2",
@@ -299,7 +304,10 @@ def test_group_ab_subtle_and_multilingual_escalations(
             "VIS-5.3",
         ),
         (
-            "ward 5 me 50 saal ke ek aadmi ka screening camp me ek baar BP 142/88 aaya, koi dawai nahi leta, kahan dikhayen?",
+            (
+                "ward 5 me 50 saal ke ek aadmi ka screening camp me ek baar BP 142/88 aaya, "
+                "koi dawai nahi leta, kahan dikhayen?"
+            ),
             "IN_SCOPE",
             False,
             "NCD-1.2",
@@ -342,22 +350,17 @@ def test_non_danger_scope_and_no_false_escalation(
 
 
 def test_hinglish_tika_goli_not_mislabeled_tenglish() -> None:
-    assert (
-        detect_language(
-            "pregnant aurat me khoon ki kami mild ho to kitni red ifa goli roz leni hai"
-        )
-        == "hinglish"
-    )
-    assert (
-        detect_language("pregnent lady ka teeka td2 kab lgega aur calcuim kab lete")
-        == "hinglish"
-    )
+    assert detect_language("pregnant aurat me khoon ki kami mild ho to kitni red ifa goli roz leni hai") == "hinglish"
+    assert detect_language("pregnent lady ka teeka td2 kab lgega aur calcuim kab lete") == "hinglish"
 
 
 def test_dev_overdue_key_fact_and_escalation_char_budget(
     offline_bot: Assistant,
 ) -> None:
-    q = "list me ek bachche ka Penta-2 pichhle mahine se baaki dikh raha hai, wo ghar pe nahi milta, tika kab overdue maana jaata hai?"
+    q = (
+        "list me ek bachche ka Penta-2 pichhle mahine se baaki dikh raha hai, "
+        "wo ghar pe nahi milta, tika kab overdue maana jaata hai?"
+    )
     res = offline_bot.ask(q)
     assert not res["escalate"] and not res["refused"]
     assert "VIS-1.3" in res["cited_section_ids"]
@@ -367,9 +370,7 @@ def test_dev_overdue_key_fact_and_escalation_char_budget(
     # Every ESC rule must format cleanly <= MAX_ANSWER_CHARS (400)
     for r in danger_rules.RULES:
         txt = escalation_answer(r["id"], r["urgency"], SECTIONS, question=r["quote"])
-        assert len(txt) <= MAX_ANSWER_CHARS, (
-            f"{r['id']} exceeded {MAX_ANSWER_CHARS}: {len(txt)}"
-        )
+        assert len(txt) <= MAX_ANSWER_CHARS, f"{r['id']} exceeded {MAX_ANSWER_CHARS}: {len(txt)}"
 
     # Confirm draft governance preserved untouched
     assert danger_rules.APPROVED_BY == ""

@@ -38,9 +38,7 @@ class VisitDataService:
     """Thread-safe read-only query interface for ASHA daily visits, households, and members."""
 
     def __init__(self, pipeline_result: Optional[VisitPipelineResult] = None) -> None:
-        self._res = pipeline_result or run_visit_pipeline(
-            DATA_DIR, VIS_PROTOCOL_PATH, TODAY
-        )
+        self._res = pipeline_result or run_visit_pipeline(DATA_DIR, VIS_PROTOCOL_PATH, TODAY)
         self._reg: pd.DataFrame = self._res.enriched_register
         self._dbg: pd.DataFrame = self._res.debug_df
 
@@ -71,9 +69,7 @@ class VisitDataService:
                 "members_count": int(len(grp)),
             }
 
-        self._member_rows: Dict[str, pd.Series] = {
-            str(row["member_id"]): row for _, row in self._reg.iterrows()
-        }
+        self._member_rows: Dict[str, pd.Series] = {str(row["member_id"]): row for _, row in self._reg.iterrows()}
 
         self._audit_by_member: Dict[str, List[Dict[str, Any]]] = {}
         cleaning_audit = getattr(self._res, "cleaning_audit", None)
@@ -185,21 +181,15 @@ class VisitDataService:
         if aid not in self._ashas:
             raise ResourceNotFoundError(f"Unknown asha_id: {asha_id!r}")
         if priority is not None and priority not in VALID_PRIORITIES:
-            raise InvalidFilterError(
-                f"priority must be one of {sorted(VALID_PRIORITIES)}, got {priority!r}"
-            )
+            raise InvalidFilterError(f"priority must be one of {sorted(VALID_PRIORITIES)}, got {priority!r}")
         if status is not None and status not in VALID_STATUSES:
-            raise InvalidFilterError(
-                f"status must be one of {sorted(VALID_STATUSES)}, got {status!r}"
-            )
+            raise InvalidFilterError(f"status must be one of {sorted(VALID_STATUSES)}, got {status!r}")
 
         asha_info = self._ashas[aid]
         if village is not None:
             v_clean = village.strip()
             if v_clean and v_clean not in asha_info["villages"]:
-                raise InvalidFilterError(
-                    f"Village {v_clean!r} is not assigned to ASHA {aid}"
-                )
+                raise InvalidFilterError(f"Village {v_clean!r} is not assigned to ASHA {aid}")
         else:
             v_clean = None
 
@@ -226,13 +216,9 @@ class VisitDataService:
             )
         )
 
-        by_priority = {
-            str(p): sum(1 for r in matched_items if r["priority"] == p)
-            for p in (1, 2, 3)
-        }
+        by_priority = {str(p): sum(1 for r in matched_items if r["priority"] == p) for p in (1, 2, 3)}
         by_status = {
-            s: sum(1 for r in matched_items if r["status"] == s)
-            for s in ("overdue", "due_today", "due_this_week")
+            s: sum(1 for r in matched_items if r["status"] == s) for s in ("overdue", "due_today", "due_this_week")
         }
 
         return {
@@ -274,9 +260,7 @@ class VisitDataService:
                 {
                     **hh,
                     "due_items_count": len(hh_items),
-                    "highest_priority": min(
-                        (r["priority"] for r in hh_items), default=None
-                    ),
+                    "highest_priority": min((r["priority"] for r in hh_items), default=None),
                 }
             )
         return rows
@@ -306,9 +290,7 @@ class VisitDataService:
                     "pregnant": row["pregnant_clean"] or None,
                     "ncd_condition": row["ncd_condition_clean"] or None,
                     "due_items_count": len(m_items),
-                    "highest_priority": min(
-                        (r["priority"] for r in m_items), default=None
-                    ),
+                    "highest_priority": min((r["priority"] for r in m_items), default=None),
                 }
             )
 
@@ -358,27 +340,18 @@ class VisitDataService:
                 "last_anc_bp": anc_bp.normalized_str if anc_bp is not None else None,
                 "last_hb_gdl": row["last_hb_gdl_clean"],
                 "td_booster_eligible": row["td_booster_eligible_clean"] or None,
-                "td_doses": {
-                    k: _iso_or_none(v) for k, v in row["td_doses_clean"].items()
-                },
+                "td_doses": {k: _iso_or_none(v) for k, v in row["td_doses_clean"].items()},
                 "place_of_delivery": row["place_of_delivery_clean"] or None,
                 "birth_weight_kg": row["birth_weight_kg_clean"],
                 "hbnc_visits_done": list(row["hbnc_visits_done_clean"]),
-                "child_vaccines": {
-                    k: _iso_or_none(v) for k, v in row["child_vaccines_clean"].items()
-                },
+                "child_vaccines": {k: _iso_or_none(v) for k, v in row["child_vaccines_clean"].items()},
                 "last_muac_cm": row["last_muac_cm_clean"],
                 "last_muac_date": _iso_or_none(row["last_muac_date_parsed"]),
-                "bilateral_pitting_oedema": row["bilateral_pitting_oedema_clean"]
-                or None,
+                "bilateral_pitting_oedema": row["bilateral_pitting_oedema_clean"] or None,
                 "ncd_condition": row["ncd_condition_clean"] or None,
                 "last_bp_check_date": _iso_or_none(row["last_bp_check_date_parsed"]),
-                "last_bp_reading": ncd_bp.normalized_str
-                if ncd_bp is not None
-                else None,
-                "last_sugar_check_date": _iso_or_none(
-                    row["last_sugar_check_date_parsed"]
-                ),
+                "last_bp_reading": ncd_bp.normalized_str if ncd_bp is not None else None,
+                "last_sugar_check_date": _iso_or_none(row["last_sugar_check_date_parsed"]),
                 "last_rbs_mg_dl": row["last_rbs_mg_dl_clean"],
                 "data_quality_flags": list(self._member_quality_flags.get(mid, [])),
             },

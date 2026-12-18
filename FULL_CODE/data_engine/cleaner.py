@@ -66,7 +66,9 @@ class AuditEvent:
 
     member_id: str
     column: str
-    category: str  # normalized | deduplicated | placeholder_unrecorded | invalid_value | unknown_code | rejected_record | mapping_mismatch
+    # normalized | deduplicated | placeholder_unrecorded | invalid_value
+    # | unknown_code | rejected_record | mapping_mismatch
+    category: str
     action: str
     raw_value: str
     cleaned_value: str
@@ -114,9 +116,7 @@ class CleaningAuditReport:
         )
 
     def reject(self, member_id: str, reason: str, raw_row: Dict[str, str]) -> None:
-        self.rejected_records.append(
-            {"member_id": member_id, "reason": reason, "raw_row": dict(raw_row)}
-        )
+        self.rejected_records.append({"member_id": member_id, "reason": reason, "raw_row": dict(raw_row)})
         self.add(
             member_id,
             "__row__",
@@ -287,9 +287,7 @@ def normalize_bp(
     return ParsedBP(systolic=sys_v, diastolic=dia_v, normalized_str=norm_str)
 
 
-def normalize_vaccine_code(
-    raw_code: str, canonical_map: Dict[str, str] = CANONICAL_VACCINE_MAP
-) -> Tuple[str, bool]:
+def normalize_vaccine_code(raw_code: str, canonical_map: Dict[str, str] = CANONICAL_VACCINE_MAP) -> Tuple[str, bool]:
     """Map raw vaccine spelling to canonical VIS code if exact alphanumeric match exists.
 
     Returns (code, is_known_canonical). Never guesses unrelated codes.
@@ -342,11 +340,7 @@ def clean_dated_code_entries(
                 f"Normalized {column} spelling to canonical protocol code",
             )
 
-        parsed_dt = (
-            parse_iso_date(entry.date_str, member_id, column, audit)
-            if entry.date_str
-            else None
-        )
+        parsed_dt = parse_iso_date(entry.date_str, member_id, column, audit) if entry.date_str else None
         if not entry.date_str:
             audit.add(
                 member_id,
@@ -382,9 +376,7 @@ def clean_dated_code_entries(
     return cleaned, unknown_codes
 
 
-def clean_flag(
-    raw: str, allowed: set[str], member_id: str, column: str, audit: CleaningAuditReport
-) -> str:
+def clean_flag(raw: str, allowed: set[str], member_id: str, column: str, audit: CleaningAuditReport) -> str:
     """Normalize Y/N flags; blank stays ''; unexpected values are flagged and preserved as ''."""
     val = (raw or "").strip().upper()
     if not val:
@@ -422,11 +414,7 @@ def clean_register(
     Original CSV columns remain intact alongside added `*_clean` / `*_parsed` columns.
     """
     audit = CleaningAuditReport(total_rows_input=len(register_df))
-    vax_map = (
-        {alnum_key(c): c for c in canonical_vaccines}
-        if canonical_vaccines
-        else CANONICAL_VACCINE_MAP
-    )
+    vax_map = {alnum_key(c): c for c in canonical_vaccines} if canonical_vaccines else CANONICAL_VACCINE_MAP
 
     df = register_df.copy()
     seen_member_ids: set[str] = set()
@@ -474,9 +462,7 @@ def clean_register(
 
         dob_val = parse_iso_date(row["dob"], mid, "dob", audit)
         if dob_val is None:
-            audit.reject(
-                mid, "Missing or invalid dob (cannot determine age)", row.to_dict()
-            )
+            audit.reject(mid, "Missing or invalid dob (cannot determine age)", row.to_dict())
             keep_mask.append(False)
             continue
 
@@ -484,41 +470,21 @@ def clean_register(
         dob_parsed.append(dob_val)
         lmp_parsed.append(parse_iso_date(row["lmp_date"], mid, "lmp_date", audit))
         edd_parsed.append(parse_iso_date(row["edd"], mid, "edd", audit))
-        last_muac_date_parsed.append(
-            parse_iso_date(row["last_muac_date"], mid, "last_muac_date", audit)
-        )
-        last_bp_check_date_parsed.append(
-            parse_iso_date(row["last_bp_check_date"], mid, "last_bp_check_date", audit)
-        )
+        last_muac_date_parsed.append(parse_iso_date(row["last_muac_date"], mid, "last_muac_date", audit))
+        last_bp_check_date_parsed.append(parse_iso_date(row["last_bp_check_date"], mid, "last_bp_check_date", audit))
         last_sugar_check_date_parsed.append(
-            parse_iso_date(
-                row["last_sugar_check_date"], mid, "last_sugar_check_date", audit
-            )
+            parse_iso_date(row["last_sugar_check_date"], mid, "last_sugar_check_date", audit)
         )
 
-        last_anc_bp_parsed.append(
-            normalize_bp(row["last_anc_bp"], mid, "last_anc_bp", audit)
-        )
-        last_bp_reading_parsed.append(
-            normalize_bp(row["last_bp_reading"], mid, "last_bp_reading", audit)
-        )
+        last_anc_bp_parsed.append(normalize_bp(row["last_anc_bp"], mid, "last_anc_bp", audit))
+        last_bp_reading_parsed.append(normalize_bp(row["last_bp_reading"], mid, "last_bp_reading", audit))
 
-        last_hb_clean.append(
-            parse_float_value(row["last_hb_gdl"], mid, "last_hb_gdl", audit)
-        )
-        birth_weight_clean.append(
-            parse_float_value(row["birth_weight_kg"], mid, "birth_weight_kg", audit)
-        )
-        last_muac_cm_clean.append(
-            parse_float_value(row["last_muac_cm"], mid, "last_muac_cm", audit)
-        )
-        last_rbs_clean.append(
-            parse_float_value(row["last_rbs_mg_dl"], mid, "last_rbs_mg_dl", audit)
-        )
+        last_hb_clean.append(parse_float_value(row["last_hb_gdl"], mid, "last_hb_gdl", audit))
+        birth_weight_clean.append(parse_float_value(row["birth_weight_kg"], mid, "birth_weight_kg", audit))
+        last_muac_cm_clean.append(parse_float_value(row["last_muac_cm"], mid, "last_muac_cm", audit))
+        last_rbs_clean.append(parse_float_value(row["last_rbs_mg_dl"], mid, "last_rbs_mg_dl", audit))
 
-        pregnant_clean.append(
-            clean_flag(row["pregnant"], {"Y", "N"}, mid, "pregnant", audit)
-        )
+        pregnant_clean.append(clean_flag(row["pregnant"], {"Y", "N"}, mid, "pregnant", audit))
         td_booster_clean.append(
             clean_flag(
                 row["td_booster_eligible"],
@@ -614,9 +580,7 @@ def clean_register(
         hbnc_days_clean.append(sorted(hbnc_list))
 
         # Td doses & child vaccines
-        td_dict, td_unk = clean_dated_code_entries(
-            row["td_dose_entries"], mid, "td_doses", CANONICAL_TD_MAP, audit
-        )
+        td_dict, td_unk = clean_dated_code_entries(row["td_dose_entries"], mid, "td_doses", CANONICAL_TD_MAP, audit)
         td_doses_clean.append(td_dict)
         td_unknown.append(td_unk)
 

@@ -49,9 +49,7 @@ def _validate_assistant_output(qid: str, res: dict[str, Any]) -> None:
     if escalate and urgency is None:
         raise ValueError(f"{qid}: escalated answer missing urgency level")
     if not escalate and urgency is not None:
-        raise ValueError(
-            f"{qid}: non-escalated answer has unexpected urgency {urgency!r}"
-        )
+        raise ValueError(f"{qid}: non-escalated answer has unexpected urgency {urgency!r}")
 
 
 def format_answer_record(qid: str, res: dict[str, Any]) -> dict[str, Any]:
@@ -77,13 +75,9 @@ def generate_answers(
     assistant_factory: Callable[..., Any] | None = None,
 ) -> tuple[Path, int]:
     """Run the offline Assistant over every question in the requested split."""
-    q_path = (
-        Path(questions_path) if questions_path else (DATA / f"questions_{split}.csv")
-    )
+    q_path = Path(questions_path) if questions_path else (DATA / f"questions_{split}.csv")
     if not q_path.exists():
-        raise FileNotFoundError(
-            f"Questions file not found: {q_path}. Populate data/ before running --split {split}."
-        )
+        raise FileNotFoundError(f"Questions file not found: {q_path}. Populate data/ before running --split {split}.")
 
     qs = pd.read_csv(q_path, dtype=str).fillna("")
     required_cols = {"question_id", "question_text"}
@@ -99,14 +93,10 @@ def generate_answers(
 
     expected_n = EXPECTED_SPLIT_COUNTS.get(split)
     if expected_n is not None and len(qs) != expected_n:
-        raise ValueError(
-            f"{q_path} has {len(qs)} rows; expected {expected_n} for split {split!r}."
-        )
+        raise ValueError(f"{q_path} has {len(qs)} rows; expected {expected_n} for split {split!r}.")
 
     target_dir = (
-        Path(out_dir)
-        if out_dir is not None
-        else (ROOT / ("submission" if split == "test" else "submission_dev"))
+        Path(out_dir) if out_dir is not None else (ROOT / ("submission" if split == "test" else "submission_dev"))
     )
     target_dir.mkdir(parents=True, exist_ok=True)
     out_file = target_dir / "H5_answers.jsonl"
@@ -132,9 +122,7 @@ def generate_answers(
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description="Generate H5_answers.jsonl for a split.")
     ap.add_argument("--split", choices=["dev", "test"], required=True)
-    ap.add_argument(
-        "--out", help="Output folder (relative to project root or absolute)"
-    )
+    ap.add_argument("--out", help="Output folder (relative to project root or absolute)")
     ap.add_argument("--no-llm", action="store_true", help="Run without local GGUF LLM")
     ap.add_argument("--questions", help="Optional override path to questions CSV")
     return ap

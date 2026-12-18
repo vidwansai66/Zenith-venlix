@@ -585,9 +585,7 @@ def ordered_english_gloss(question: str) -> str:
 def inline_expand_concepts(question: str) -> str:
     """Replace matched regional/Indic terms inline (`src eng`) preserving clauses & negations."""
     return _SAFETY_INLINE_RE.sub(
-        lambda m: (
-            f"{m.group(0)} {_SAFETY_LOOKUP[_SPACE_RE.sub(' ', m.group(0).lower())]}"
-        ),
+        lambda m: f"{m.group(0)} {_SAFETY_LOOKUP[_SPACE_RE.sub(' ', m.group(0).lower())]}",
         question,
     )
 

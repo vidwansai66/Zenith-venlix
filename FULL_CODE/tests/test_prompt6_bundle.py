@@ -4,8 +4,10 @@ import json
 import sys
 
 import pytest
+
 from config import INDEX
-from scripts.export_rules import build_bundle, main as export_main
+from scripts.export_rules import build_bundle
+from scripts.export_rules import main as export_main
 from scripts.footprint import peak_rss_mb
 
 
@@ -23,17 +25,12 @@ def test_rules_bundle_contents_and_approval_guard(tmp_path, monkeypatch):
     assert bundle["integrity"]["urgency_levels"] == ["IMMEDIATE_108", "SAME_DAY_MO"]
     from ai import danger_rules
 
-    assert (
-        len(bundle["rules"]) == len(danger_rules.RULES) and len(bundle["rules"]) >= 62
-    )
+    assert len(bundle["rules"]) == len(danger_rules.RULES) and len(bundle["rules"]) >= 62
     assert set(bundle["scope_rules"]["scp_ids"].values()) >= {"SCP-1.2", "SCP-1.3"}
     assert "dast" in bundle["glossary"]
 
     # Every rule preserves explicit urgency and source quote.
-    secs = {
-        s["id"]
-        for s in json.loads((INDEX / "sections.json").read_text(encoding="utf-8"))
-    }
+    secs = {s["id"] for s in json.loads((INDEX / "sections.json").read_text(encoding="utf-8"))}
     for r in bundle["rules"]:
         assert r["id"] in secs
         assert r["urgency"] in {"IMMEDIATE_108", "SAME_DAY_MO"}

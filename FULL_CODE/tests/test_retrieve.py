@@ -2,26 +2,23 @@
 
 import json
 from pathlib import Path
+
 import faiss
 import numpy as np
 import pytest
-from config import EMB_DIR, EMB_ONNX_FILE, INDEX, TOKENIZER_FILE
+
 from ai.embedder import E5Onnx
 from ai.retrieve import RetrievalResult, Retriever
+from config import EMB_DIR, EMB_ONNX_FILE, INDEX, TOKENIZER_FILE
 
-SECTIONS = {
-    s["id"]: s
-    for s in json.loads((INDEX / "sections.json").read_text(encoding="utf-8"))
-}
+SECTIONS = {s["id"]: s for s in json.loads((INDEX / "sections.json").read_text(encoding="utf-8"))}
 
 
 def _require_e5_model() -> None:
     required = (EMB_DIR / EMB_ONNX_FILE, Path(TOKENIZER_FILE))
     missing = [str(p) for p in required if not p.is_file()]
     if missing:
-        pytest.skip(
-            f"Requires local E5 ONNX model resources not tracked in git: {', '.join(missing)}"
-        )
+        pytest.skip(f"Requires local E5 ONNX model resources not tracked in git: {', '.join(missing)}")
 
 
 class _FakeEmbedder:
@@ -162,7 +159,10 @@ def test_four_dev_retrieval_misses():
     ret = Retriever(E5Onnx(EMB_DIR))
     cases = [
         (
-            "didi, meri ek beneficiary 8 mahine ki pregnant hai, kal jaanch me uska Hb 8.6 aaya hai, koi takleef nahi bata rahi",
+            (
+                "didi, meri ek beneficiary 8 mahine ki pregnant hai, "
+                "kal jaanch me uska Hb 8.6 aaya hai, koi takleef nahi bata rahi"
+            ),
             "ANC-3.1",
         ),
         (
@@ -170,11 +170,17 @@ def test_four_dev_retrieval_misses():
             "HBNC-2.2",
         ),
         (
-            "list me ek bachche ka Penta-2 pichhle mahine se baaki dikh raha hai, wo ghar pe nahi milta, tika kab overdue maana jaata hai?",
+            (
+                "list me ek bachche ka Penta-2 pichhle mahine se baaki dikh raha hai, "
+                "wo ghar pe nahi milta, tika kab overdue maana jaata hai?"
+            ),
             "VIS-1.3",
         ),
         (
-            "ek parivar delivery ke baad maayke chala gaya tha, BCG chhoot gaya tha, unka bachcha ab 8 mahine ka hai, ghar pe khel raha hai",
+            (
+                "ek parivar delivery ke baad maayke chala gaya tha, BCG chhoot gaya tha, "
+                "unka bachcha ab 8 mahine ka hai, ghar pe khel raha hai"
+            ),
             "IMM-2.1",
         ),
     ]

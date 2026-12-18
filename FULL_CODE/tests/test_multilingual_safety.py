@@ -80,25 +80,15 @@ def test_english_and_hinglish_unchanged() -> None:
         ("ek parivar delivery ke baad maayke chala gaya tha", "hinglish"),
     ],
 )
-def test_language_auto_detection_for_informal_queries(
-    q: str, expected_lang: str
-) -> None:
+def test_language_auto_detection_for_informal_queries(q: str, expected_lang: str) -> None:
     assert detect_language(q) == expected_lang
 
 
 def test_preferred_language_followup_continuity() -> None:
-    assert (
-        detect_language("102 temperature", preferred_language="tenglish") == "tenglish"
-    )
+    assert detect_language("102 temperature", preferred_language="tenglish") == "tenglish"
     assert detect_language("3 months old", preferred_language="hinglish") == "hinglish"
-    assert (
-        detect_language("What is the normal BP?", preferred_language="tenglish")
-        == "english"
-    )
-    assert (
-        detect_language("baby ko bukhar hai", preferred_language="tenglish")
-        == "hinglish"
-    )
+    assert detect_language("What is the normal BP?", preferred_language="tenglish") == "english"
+    assert detect_language("baby ko bukhar hai", preferred_language="tenglish") == "hinglish"
 
 
 def test_localized_clarification_and_pcpndt_have_no_english_leak() -> None:

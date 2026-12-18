@@ -1,4 +1,5 @@
 import pytest
+
 from ai.danger import check, validate_rules
 from ai.danger_rules import RULES
 
@@ -314,15 +315,11 @@ def test_esc53_per_sign_negation_and_no_double_counting():
 
 def test_esc55_boundaries_and_specific_hits():
     # Strict < 11.5 cm boundary
-    assert "ESC-5.5" in [
-        h[0] for h in check("child has MUAC 11.4 cm and poor appetite").hits
-    ]
+    assert "ESC-5.5" in [h[0] for h in check("child has MUAC 11.4 cm and poor appetite").hits]
     assert not check("child has MUAC 11.5 cm and poor appetite").fired
 
     # Explicit < 6 months boundary (5-month-old triggers; 6-month-old and unspecified age do not)
-    assert "ESC-5.5" in [
-        h[0] for h in check("5-month-old infant is visibly wasted").hits
-    ]
+    assert "ESC-5.5" in [h[0] for h in check("5-month-old infant is visibly wasted").hits]
     assert not check("6-month-old child is visibly wasted").fired
     assert not check("bachcha bahut dubla hai").fired
 
@@ -343,9 +340,7 @@ def test_feet_does_not_trigger_convulsion_rules():
 
 def test_stage_b3_labour_delivery_and_postpartum_boundaries():
     # Twins in labour fires ESC-2.8; twins negated as not in labour stays silent
-    assert "ESC-2.8" in [
-        h[0] for h in check("multiple pregnancy with labour pains").hits
-    ]
+    assert "ESC-2.8" in [h[0] for h in check("multiple pregnancy with labour pains").hits]
     assert not check("twins pregnancy, not in labour").fired
 
     # High BP with negated reduced urine still hits BP >=140/90 only, not reduced-urine pre-eclampsia
@@ -353,18 +348,14 @@ def test_stage_b3_labour_delivery_and_postpartum_boundaries():
     assert [h[1] for h in r_bp.hits] == ["high BP in pregnancy (>=140/90)"], r_bp
 
     # Mixed negated labour symptom + valid emergency still fires the valid emergency
-    r_mix = check(
-        "pregnant woman has no foul-smelling discharge lekin labour pain for 15 hours"
-    )
+    r_mix = check("pregnant woman has no foul-smelling discharge lekin labour pain for 15 hours")
     assert r_mix.fired and "ESC-2.8" in [h[0] for h in r_mix.hits], r_mix
 
 
 def test_structured_urgency_architecture():
     # No escalation -> fired False and urgency None
     r_none = check("3rd ANC kab hota hai?")
-    assert not r_none.fired and r_none.urgency is None and not r_none.hit_urgencies, (
-        r_none
-    )
+    assert not r_none.fired and r_none.urgency is None and not r_none.hit_urgencies, r_none
 
     # ESC-2.3 pregnancy BP alone -> SAME_DAY_MO
     r_preg_bp = check("pregnant woman BP 150/90")
@@ -387,9 +378,7 @@ def test_structured_urgency_architecture():
     # ESC-6.4 BP + immediate emergency sign -> IMMEDIATE_108 overrides SAME_DAY_MO
     r_both = check("aadmi ka BP 190/110 hai aur seene me dard hai")
     assert r_both.fired and r_both.urgency == "IMMEDIATE_108", r_both
-    assert {u[2] for u in r_both.hit_urgencies} == {"SAME_DAY_MO", "IMMEDIATE_108"}, (
-        r_both
-    )
+    assert {u[2] for u in r_both.hit_urgencies} == {"SAME_DAY_MO", "IMMEDIATE_108"}, r_both
 
     # Water bag unspecified -> IMMEDIATE_108
     r_wb = check("pregnant woman has water bag burst")
@@ -401,17 +390,11 @@ def test_esc33_and_vs_esc23_or():
     assert not check("after delivery severe headache").fired
     assert not check("after delivery blurring of vision").fired
     r_pnc = check("after delivery severe headache with blurring of vision")
-    assert (
-        r_pnc.fired
-        and r_pnc.urgency == "IMMEDIATE_108"
-        and "ESC-3.3" in [h[0] for h in r_pnc.hits]
-    ), r_pnc
+    assert r_pnc.fired and r_pnc.urgency == "IMMEDIATE_108" and "ESC-3.3" in [h[0] for h in r_pnc.hits], r_pnc
 
     # Pregnancy ESC-2.3 preserves separate OR signs
     assert "ESC-2.3" in [h[0] for h in check("pregnant woman has severe headache").hits]
-    assert "ESC-2.3" in [
-        h[0] for h in check("pregnant woman has blurring of vision").hits
-    ]
+    assert "ESC-2.3" in [h[0] for h in check("pregnant woman has blurring of vision").hits]
 
 
 def test_esc63_urgency_and_mandatory_rule_validation():
@@ -443,17 +426,11 @@ def test_esc63_urgency_and_mandatory_rule_validation():
     # Both ESC-6.3(a) and ESC-6.3(b) matched -> IMMEDIATE_108 precedes SAME_DAY_MO
     r_mix = check("diabetes patient has blood sugar 55 mg/dl, unconscious")
     assert r_mix.fired and r_mix.urgency == "IMMEDIATE_108", r_mix
-    assert {u[2] for u in r_mix.hit_urgencies} == {"SAME_DAY_MO", "IMMEDIATE_108"}, (
-        r_mix
-    )
+    assert {u[2] for u in r_mix.hit_urgencies} == {"SAME_DAY_MO", "IMMEDIATE_108"}, r_mix
 
-    r_mix2 = check(
-        "diabetes patient has glucose 55 mg/dl, does not improve after sugar"
-    )
+    r_mix2 = check("diabetes patient has glucose 55 mg/dl, does not improve after sugar")
     assert r_mix2.fired and r_mix2.urgency == "IMMEDIATE_108", r_mix2
-    assert {u[2] for u in r_mix2.hit_urgencies} == {"SAME_DAY_MO", "IMMEDIATE_108"}, (
-        r_mix2
-    )
+    assert {u[2] for u in r_mix2.hit_urgencies} == {"SAME_DAY_MO", "IMMEDIATE_108"}, r_mix2
 
     # Startup validation requires explicit valid urgency on every rule
     validate_rules(RULES)
@@ -480,9 +457,7 @@ def test_maternal_vs_child_and_generic_baby_context():
     # Explicit newborn context matches newborn (ESC-4.1), not maternal.
     r_nb = check("5 din ke navjat ko jhatke aa rahe hai")
     assert r_nb.fired and r_nb.urgency == "IMMEDIATE_108"
-    assert "ESC-4.1" in [h[0] for h in r_nb.hits] and "ESC-2.2" not in [
-        h[0] for h in r_nb.hits
-    ], r_nb
+    assert "ESC-4.1" in [h[0] for h in r_nb.hits] and "ESC-2.2" not in [h[0] for h in r_nb.hits], r_nb
 
     # Explicit child context matches child (ESC-5.1), not maternal.
     r_ch = check("2 saal ke bachche ko jhatke aa rahe hai")

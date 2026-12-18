@@ -7,9 +7,9 @@ Usage (from FULL_CODE/):
 
 from __future__ import annotations
 
-from collections.abc import Sequence
 import json
 import sys
+from collections.abc import Sequence
 
 from ai import danger_rules, scope
 from ai.glossary import GLOSSARY
@@ -20,9 +20,7 @@ def build_bundle() -> dict:
     sections_path = INDEX / "sections.json"
     known_ids = set()
     if sections_path.exists():
-        known_ids = {
-            s["id"] for s in json.loads(sections_path.read_text(encoding="utf-8"))
-        }
+        known_ids = {s["id"] for s in json.loads(sections_path.read_text(encoding="utf-8"))}
 
     danger_approved = bool(danger_rules.APPROVED_BY and danger_rules.APPROVED_ON)
     scope_approved = bool(scope.APPROVED_BY and scope.APPROVED_ON)
@@ -49,16 +47,12 @@ def build_bundle() -> dict:
         "sex_determination_message": scope.SEX_DET_MSG,
     }
 
-    referenced_esc_ids = {r["id"] for r in danger_rules.RULES} | {
-        t["leaf"] for t in danger_rules.THRESHOLDS.values()
-    }
+    referenced_esc_ids = {r["id"] for r in danger_rules.RULES} | {t["leaf"] for t in danger_rules.THRESHOLDS.values()}
     referenced_scp_ids = set(scope.SCP_IDS.values())
 
     return {
         "version": "1",
-        "approval_status": "APPROVED"
-        if (danger_approved and scope_approved)
-        else "UNAPPROVED_DRAFT",
+        "approval_status": "APPROVED" if (danger_approved and scope_approved) else "UNAPPROVED_DRAFT",
         "approved_by": danger_rules.APPROVED_BY,
         "approved_on": danger_rules.APPROVED_ON,
         "thresholds": danger_rules.THRESHOLDS,
@@ -75,12 +69,8 @@ def build_bundle() -> dict:
             "num_in_protocol_items": len(scope.IN_PROTOCOL_ITEMS),
             "num_glossary_terms": len(GLOSSARY),
             "known_protocol_sections": len(known_ids),
-            "all_rule_ids_in_index": referenced_esc_ids.issubset(known_ids)
-            if known_ids
-            else None,
-            "all_scope_ids_in_index": referenced_scp_ids.issubset(known_ids)
-            if known_ids
-            else None,
+            "all_rule_ids_in_index": referenced_esc_ids.issubset(known_ids) if known_ids else None,
+            "all_scope_ids_in_index": referenced_scp_ids.issubset(known_ids) if known_ids else None,
             "offline": True,
         },
     }
@@ -90,10 +80,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = argv if argv is not None else sys.argv[1:]
     draft = "--draft" in args
     if not draft and not (
-        danger_rules.APPROVED_BY
-        and danger_rules.APPROVED_ON
-        and scope.APPROVED_BY
-        and scope.APPROVED_ON
+        danger_rules.APPROVED_BY and danger_rules.APPROVED_ON and scope.APPROVED_BY and scope.APPROVED_ON
     ):
         raise SystemExit(
             "Danger/scope rules are not approved yet; export them only after human review "
@@ -101,9 +88,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
     bundle = build_bundle()
     out = ROOT / "FULL_CODE" / "rules_bundle.json"
-    out.write_text(
-        json.dumps(bundle, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
-    )
+    out.write_text(json.dumps(bundle, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(
         f"wrote {out} ({bundle['approval_status']}) with {len(danger_rules.RULES)} emergency rules "
         f"and {len(scope.OOS_TOPICS)} scope topics"

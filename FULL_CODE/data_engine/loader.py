@@ -86,11 +86,7 @@ def parse_dated_code_list(value: str) -> List[DatedCodeEntry]:
     for token in parse_semicolon_list(value):
         if ":" in token:
             code, dt = token.split(":", 1)
-            entries.append(
-                DatedCodeEntry(
-                    raw_code=code.strip(), date_str=dt.strip(), raw_token=token
-                )
-            )
+            entries.append(DatedCodeEntry(raw_code=code.strip(), date_str=dt.strip(), raw_token=token))
         else:
             entries.append(DatedCodeEntry(raw_code=token, date_str="", raw_token=token))
     return entries
@@ -98,9 +94,7 @@ def parse_dated_code_list(value: str) -> List[DatedCodeEntry]:
 
 def load_ashas(data_dir: Path = DATA_DIR) -> pd.DataFrame:
     """Load ashas.csv and parse the ';'-separated villages column into village_list."""
-    df = pd.read_csv(
-        data_dir / "ashas.csv", dtype=str, keep_default_na=False, encoding="utf-8-sig"
-    )
+    df = pd.read_csv(data_dir / "ashas.csv", dtype=str, keep_default_na=False, encoding="utf-8-sig")
     _validate_columns(df, REQUIRED_ASHA_COLUMNS, "ashas.csv")
     df = df.copy()
     df["village_list"] = df["villages"].map(parse_semicolon_list)
@@ -164,9 +158,7 @@ def profile_datasets(data_dir: Path = DATA_DIR) -> Dict[str, object]:
     register = load_household_register(data_dir)
     dev_truth, dev_scope = load_dev_visit_truth(data_dir)
 
-    non_empty_counts = {
-        col: int((register[col] != "").sum()) for col in REQUIRED_REGISTER_COLUMNS
-    }
+    non_empty_counts = {col: int((register[col] != "").sum()) for col in REQUIRED_REGISTER_COLUMNS}
 
     # Mapping integrity checks
     hh_merged = register.merge(
@@ -175,16 +167,12 @@ def profile_datasets(data_dir: Path = DATA_DIR) -> Dict[str, object]:
         how="left",
         suffixes=("_reg", "_hh"),
     )
-    village_mismatches = int(
-        (hh_merged["village_reg"] != hh_merged["village_hh"]).sum()
-    )
+    village_mismatches = int((hh_merged["village_reg"] != hh_merged["village_hh"]).sum())
     asha_mismatches = int((hh_merged["asha_id_reg"] != hh_merged["asha_id_hh"]).sum())
 
     actual_counts = register.groupby("household_id").size().rename("actual_members")
     hh_counts = households.merge(actual_counts, on="household_id", how="left")
-    count_mismatches = int(
-        (hh_counts["members_count_int"] != hh_counts["actual_members"]).sum()
-    )
+    count_mismatches = int((hh_counts["members_count_int"] != hh_counts["actual_members"]).sum())
 
     # Raw vaccine tokens and duplicate entries within a row
     raw_vaccine_codes = set()
@@ -202,14 +190,10 @@ def profile_datasets(data_dir: Path = DATA_DIR) -> Dict[str, object]:
             duplicate_vaccine_rows += 1
 
     bp_zero_rows = int((register["last_bp_reading"] == "0/0").sum())
-    bp_spaced_rows = int(
-        register["last_bp_reading"].str.contains(" ", regex=False).sum()
-    )
+    bp_spaced_rows = int(register["last_bp_reading"].str.contains(" ", regex=False).sum())
 
     scope_ids = set(dev_scope["member_id"])
-    dev_households = int(
-        register[register["member_id"].isin(scope_ids)]["household_id"].nunique()
-    )
+    dev_households = int(register[register["member_id"].isin(scope_ids)]["household_id"].nunique())
 
     return {
         "ashas_rows": len(ashas),
@@ -222,12 +206,8 @@ def profile_datasets(data_dir: Path = DATA_DIR) -> Dict[str, object]:
         "dev_scope_members": len(dev_scope),
         "dev_scope_households": dev_households,
         "dev_truth_rows": len(dev_truth),
-        "dev_truth_priorities": {
-            str(k): int(v) for k, v in dev_truth["priority"].value_counts().items()
-        },
-        "dev_truth_statuses": {
-            str(k): int(v) for k, v in dev_truth["status"].value_counts().items()
-        },
+        "dev_truth_priorities": {str(k): int(v) for k, v in dev_truth["priority"].value_counts().items()},
+        "dev_truth_statuses": {str(k): int(v) for k, v in dev_truth["status"].value_counts().items()},
         "village_mismatches": village_mismatches,
         "asha_mismatches": asha_mismatches,
         "household_count_mismatches": count_mismatches,

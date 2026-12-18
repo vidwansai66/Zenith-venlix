@@ -74,10 +74,7 @@ def test_bp_normalization_and_placeholders():
     assert normalize_bp("0 / 0", "M-1", "last_bp_reading", audit) is None
     spaced = normalize_bp("123 / 69", "M-1", "last_bp_reading", audit)
     assert (
-        spaced is not None
-        and spaced.systolic == 123
-        and spaced.diastolic == 69
-        and spaced.normalized_str == "123/69"
+        spaced is not None and spaced.systolic == 123 and spaced.diastolic == 69 and spaced.normalized_str == "123/69"
     )
     assert normalize_bp("bad-bp", "M-1", "last_bp_reading", audit) is None
     inv = normalize_bp("70/110", "M-1", "last_bp_reading", audit)
@@ -101,17 +98,10 @@ def test_missing_and_invalid_values_never_invented():
 def test_clean_register_full_dataset_and_source_preservation():
     # Snapshot hashes of original CSVs to prove source datasets are untouched
     source_files = ["ashas.csv", "households.csv", "household_register.csv"]
-    missing = [
-        str(DATA_DIR / fn) for fn in source_files if not (DATA_DIR / fn).is_file()
-    ]
+    missing = [str(DATA_DIR / fn) for fn in source_files if not (DATA_DIR / fn).is_file()]
     if missing:
-        pytest.skip(
-            f"Requires local data/ files not tracked in git: {', '.join(missing)}"
-        )
-    before_hashes = {
-        fn: hashlib.sha256((DATA_DIR / fn).read_bytes()).hexdigest()
-        for fn in source_files
-    }
+        pytest.skip(f"Requires local data/ files not tracked in git: {', '.join(missing)}")
+    before_hashes = {fn: hashlib.sha256((DATA_DIR / fn).read_bytes()).hexdigest() for fn in source_files}
 
     ashas = load_ashas()
     households = load_households()
@@ -125,11 +115,7 @@ def test_clean_register_full_dataset_and_source_preservation():
     assert len(enriched_df) == 2234
     assert len(audit.rejected_records) == 0
     assert mapping_result.is_valid
-    assert (
-        mapping_result.issue_count
-        if hasattr(mapping_result, "issue_count")
-        else len(mapping_result.issues) == 0
-    )
+    assert mapping_result.issue_count if hasattr(mapping_result, "issue_count") else len(mapping_result.issues) == 0
 
     # Original raw columns must remain unchanged alongside clean columns
     assert cleaned_df["child_vaccines"].equals(register["child_vaccines"])
@@ -145,22 +131,16 @@ def test_clean_register_full_dataset_and_source_preservation():
     summary = audit.summary()
     assert summary["events_by_category"].get("deduplicated") == 6
     assert summary["events_by_category"].get("placeholder_unrecorded") == 3
-    assert (
-        summary["events_by_column"].get("last_bp_reading") == 8
-    )  # 3 '0/0' + 5 spaced BP
+    assert summary["events_by_column"].get("last_bp_reading") == 8  # 3 '0/0' + 5 spaced BP
 
     # Blank NCD & MUAC dates stay None (never invented)
     htn_blank_bp = cleaned_df[
-        cleaned_df["ncd_condition_clean"].str.contains("HTN")
-        & (cleaned_df["last_bp_check_date"] == "")
+        cleaned_df["ncd_condition_clean"].str.contains("HTN") & (cleaned_df["last_bp_check_date"] == "")
     ]
     assert len(htn_blank_bp) == 3
     assert all(v is None for v in htn_blank_bp["last_bp_check_date_parsed"])
 
-    after_hashes = {
-        fn: hashlib.sha256((DATA_DIR / fn).read_bytes()).hexdigest()
-        for fn in source_files
-    }
+    after_hashes = {fn: hashlib.sha256((DATA_DIR / fn).read_bytes()).hexdigest() for fn in source_files}
     assert before_hashes == after_hashes
 
 
@@ -218,9 +198,7 @@ def test_rejection_and_broken_mapping_detection_on_synthetic_rows():
     bad_row["member_id"] = "M-BAD-DOB"
     bad_row["dob"] = "not-a-date"
     dup_row = register.iloc[0].copy()
-    test_reg = pd.concat(
-        [register, pd.DataFrame([bad_row, dup_row])], ignore_index=True
-    )
+    test_reg = pd.concat([register, pd.DataFrame([bad_row, dup_row])], ignore_index=True)
 
     cleaned_df, audit = clean_register(test_reg)
     assert len(cleaned_df) == 3

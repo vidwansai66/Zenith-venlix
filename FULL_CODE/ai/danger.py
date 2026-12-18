@@ -1,8 +1,9 @@
 import re
 import unicodedata
 from dataclasses import dataclass, field
+
+from ai.danger_rules import CLAUSE_BREAKS, CONTEXT, NEGATIONS, RULES, THRESHOLDS
 from ai.normalize import fold
-from ai.danger_rules import RULES, THRESHOLDS, NEGATIONS, CLAUSE_BREAKS, CONTEXT
 
 NEEDS = {
     "bp_high": ["bp_sys", "bp_dia"],
@@ -71,13 +72,9 @@ NUM = {
     ),
     "temp_c": re.compile(r"(\d{2}(?:\.\d)?)\s*(?:°\s*|degree\s*)?(?:c|celsius)\b"),
     "hb": re.compile(r"\bh(?:b|a?emoglobin)\D{0,8}(\d{1,2}(?:\.\d)?)"),
-    "days": re.compile(
-        r"(\d{1,3})\s*(?:din|dino|day|days)\b(?!\s*(?:baad|after|pehle|ago)\b)"
-    ),
+    "days": re.compile(r"(\d{1,3})\s*(?:din|dino|day|days)\b(?!\s*(?:baad|after|pehle|ago)\b)"),
     "hours": re.compile(r"(\d{1,3}(?:\.\d)?)\s*(?:ghante|ghanta|hours?|hrs?|hr)\b"),
-    "minutes": re.compile(
-        r"(\d{1,3})\s*(?:-\s*\d{1,3}\s*)?(?:minutes?|mins?|min|minute)\b"
-    ),
+    "minutes": re.compile(r"(\d{1,3})\s*(?:-\s*\d{1,3}\s*)?(?:minutes?|mins?|min|minute)\b"),
     "weeks": re.compile(r"(\d{1,2})\s*(?:weeks?|wks?|hafte|hafta)\b"),
     "pads": re.compile(r"(?:(\d{1,2})\s*[-–]\s*)?(\d{1,2})\s*(?:pads?|kapd[ae]|पैड)\b"),
     "muac": re.compile(r"\bmuac\b\D{0,12}(\d{1,2}(?:\.\d)?)\b"),
@@ -116,14 +113,8 @@ _WORD_NUMS = {
     "chhah": 6,
     "chhe": 6,
 }
-_MONTH_VAL = re.compile(
-    r"\b(\d+(?:\.\d+)?|"
-    + "|".join(_WORD_NUMS)
-    + r")[-\s]*(?:months?|mths?|mahine|mahina)\b"
-)
-_YEAR_AGE = re.compile(
-    r"\b(?:\d+(?:\.\d+)?|" + "|".join(_WORD_NUMS) + r")[-\s]*(?:years?|yrs?|saal)\b"
-)
+_MONTH_VAL = re.compile(r"\b(\d+(?:\.\d+)?|" + "|".join(_WORD_NUMS) + r")[-\s]*(?:months?|mths?|mahine|mahina)\b")
+_YEAR_AGE = re.compile(r"\b(?:\d+(?:\.\d+)?|" + "|".join(_WORD_NUMS) + r")[-\s]*(?:years?|yrs?|saal)\b")
 _UNDER_6M_PHRASE = re.compile(
     r"\b(?:under|below|less\s+than|<)\s*(?:6|six|chhe|chhah)[-\s]*(?:months?|mths?|mahine|mahina)\b"
     r"|\b(?:6|six|chhe|chhah)[-\s]*(?:months?|mths?|mahine|mahina)\s*se\s*(?:kam|chhota|chhoti|chhote)\b"
@@ -137,9 +128,7 @@ _HIGH_SUGAR = re.compile(
     r"\b(?:high\s+(?:blood\s+)?sugar|very\s+high\s+(?:reading|sugar)|"
     r"glucometer\s+hi|glucometer\b[^,.;!?\n]{0,24}\bhi|reading\s+hi|sugar\s+zyada|hyperglycaemia)\b"
 )
-_CHILD_BREATH_CTX = re.compile(
-    r"\b(?:cough|khansi|daggu|difficult\s+breathing|difficulty\s+breathing|saans)\b"
-)
+_CHILD_BREATH_CTX = re.compile(r"\b(?:cough|khansi|daggu|difficult\s+breathing|difficulty\s+breathing|saans)\b")
 _HYPOTHETICAL_RULE_Q = re.compile(
     r"\b(?:se\s+(?:upar|zyada|jyada|adhik)\s+(?:aaye|ho)\s+to|kise\s+kehte|kitne\s+se\s+kam|"
     r"what\s+is\s+(?:very\s+high|low)\s+(?:bp|sugar)|meaning|definition)\b"
@@ -165,12 +154,8 @@ _MORE_THAN_18H = re.compile(
     r"\b(?:more\s+than|over|above|>)\s*18\s*(?:hours?|hrs?|hr)\b"
     r"|\b18\s*(?:ghante|ghanta)\s*se\s*(?:zyada|jyada|adhik)\b"
 )
-_LESS_THAN_5M = re.compile(
-    r"\bless\s+than\s+5\s*(?:minutes?|mins?|min|minute)\b|\b5\s*minute\s*se\s*kam\b"
-)
-_MORE_THAN_5_PADS = re.compile(
-    r"\b(?:more\s+than|over|>)\s*5\s*pads?\b|\b5\s*se\s*(?:zyada|jyada|adhik)\s*pads?\b"
-)
+_LESS_THAN_5M = re.compile(r"\bless\s+than\s+5\s*(?:minutes?|mins?|min|minute)\b|\b5\s*minute\s*se\s*kam\b")
+_MORE_THAN_5_PADS = re.compile(r"\b(?:more\s+than|over|>)\s*5\s*pads?\b|\b5\s*se\s*(?:zyada|jyada|adhik)\s*pads?\b")
 _HIGH_BP_PHRASE = re.compile(
     r"(?<!no\s)\b(?:high\s+bp|bp\s+high|raised\s+bp|high\s+blood\s+pressure|uchch\s+raktchaap)\b(?!\s+nahi)"
 )
@@ -200,12 +185,8 @@ def _split_ob_hours(low):
 
 
 def _child_months_list(low):
-    months = [
-        _WORD_NUMS[m] if m in _WORD_NUMS else float(m) for m in _MONTH_VAL.findall(low)
-    ]
-    for y_m in re.finditer(
-        rf"\b(\d+(?:\.\d+)?|{'|'.join(_WORD_NUMS)})[-\s]*(?:years?|yrs?|saal)\b", low
-    ):
+    months = [_WORD_NUMS[m] if m in _WORD_NUMS else float(m) for m in _MONTH_VAL.findall(low)]
+    for y_m in re.finditer(rf"\b(\d+(?:\.\d+)?|{'|'.join(_WORD_NUMS)})[-\s]*(?:years?|yrs?|saal)\b", low):
         tok = y_m.group(1)
         months.append((_WORD_NUMS[tok] if tok in _WORD_NUMS else float(tok)) * 12.0)
     return months
@@ -227,9 +208,7 @@ def _child_fast_breathing(n):
 def _is_under_6m(low):
     if _UNDER_6M_PHRASE.search(low):
         return True
-    months = [
-        _WORD_NUMS[m] if m in _WORD_NUMS else float(m) for m in _MONTH_VAL.findall(low)
-    ]
+    months = [_WORD_NUMS[m] if m in _WORD_NUMS else float(m) for m in _MONTH_VAL.findall(low)]
     if months:
         return all(0 <= m < 6 for m in months)
     if _YEAR_AGE.search(low):
@@ -240,41 +219,25 @@ def _is_under_6m(low):
 NUMERIC = {
     "bp_high": lambda n: any(s >= T("bp_sys") or d >= T("bp_dia") for s, d in n["bp"]),
     "bp_severe": lambda n: (
-        not n["hypothetical_rule_q"]
-        and any(s >= T("bp_severe_sys") or d >= T("bp_severe_dia") for s, d in n["bp"])
+        not n["hypothetical_rule_q"] and any(s >= T("bp_severe_sys") or d >= T("bp_severe_dia") for s, d in n["bp"])
     ),
-    "fever_high": lambda n: (
-        any(t > T("temp_f") for t in n["temp_f"])
-        or any(c > T("temp_c") for c in n["temp_c"])
-    ),
+    "fever_high": lambda n: any(t > T("temp_f") for t in n["temp_f"]) or any(c > T("temp_c") for c in n["temp_c"]),
     "hb_severe": lambda n: any(h < T("hb_low") for h in n["hb"]),
     "fever_long": lambda n: any(d >= T("fever_days") for d in n["days"]),
-    "muac_sam": lambda n: (
-        n["muac_below_phrase"] or any(m < T("muac_low") for m in n["muac"])
-    ),
+    "muac_sam": lambda n: n["muac_below_phrase"] or any(m < T("muac_low") for m in n["muac"]),
     "muac_sam_or_label": lambda n: (
-        n["muac_below_phrase"]
-        or any(m < T("muac_low") for m in n["muac"])
-        or n["sam_or_red_muac"]
+        n["muac_below_phrase"] or any(m < T("muac_low") for m in n["muac"]) or n["sam_or_red_muac"]
     ),
     "under_6m": lambda n: n["under_6m"],
-    "preg_high_bp": lambda n: (
-        any(s >= T("bp_sys") or d >= T("bp_dia") for s, d in n["bp"])
-        or n["high_bp_phrase"]
-    ),
+    "preg_high_bp": lambda n: any(s >= T("bp_sys") or d >= T("bp_dia") for s, d in n["bp"]) or n["high_bp_phrase"],
     "nb_resp_rate": lambda n: any(r >= T("nb_resp_rate") for r in n["resp"]),
     "child_fast_breathing": _child_fast_breathing,
     "nb_breath_or_text": lambda n: any(r >= T("nb_resp_rate") for r in n["resp"]),
     "child_breath_or_text": _child_fast_breathing,
-    "water_bag_early": lambda n: (
-        n["no_labour_or_preterm"] or any(w < 37 for w in n["weeks"])
-    ),
+    "water_bag_early": lambda n: n["no_labour_or_preterm"] or any(w < 37 for w in n["weeks"]),
     "water_bag_uncertain": lambda n: (
         not (n["no_labour_or_preterm"] or any(w < 37 for w in n["weeks"]))
-        and not (
-            n["more_than_18h"]
-            or any(h > T("rupture_hours") for h in n["rupture_hours"])
-        )
+        and not (n["more_than_18h"] or any(h > T("rupture_hours") for h in n["rupture_hours"]))
         and not (
             (any(w >= 37 for w in n["weeks"]) or n["term_phrase"])
             and n["active_labour"]
@@ -282,28 +245,14 @@ NUMERIC = {
             and all(h <= T("rupture_hours") for h in n["rupture_hours"])
         )
     ),
-    "labour_long": lambda n: (
-        n["more_than_12h"] or any(h > T("labour_hours") for h in n["labour_hours"])
-    ),
-    "rupture_long": lambda n: (
-        n["more_than_18h"] or any(h > T("rupture_hours") for h in n["rupture_hours"])
-    ),
-    "placenta_delayed": lambda n: (
-        n["within_30m"] or not n["minutes"] or any(m >= 30 for m in n["minutes"])
-    ),
-    "pph_soak_fast": lambda n: (
-        n["less_than_5m"] or any(m < T("pad_min") for m in n["minutes"])
-    ),
-    "pph_pads_many": lambda n: (
-        n["more_than_5_pads"] or any(p > T("pads_day") for p in n["pads"])
-    ),
-    "sugar_low": lambda n: (
-        n["sugar_below_70"] or any(s < T("sugar_low") for s in n["sugar"])
-    ),
+    "labour_long": lambda n: n["more_than_12h"] or any(h > T("labour_hours") for h in n["labour_hours"]),
+    "rupture_long": lambda n: n["more_than_18h"] or any(h > T("rupture_hours") for h in n["rupture_hours"]),
+    "placenta_delayed": lambda n: n["within_30m"] or not n["minutes"] or any(m >= 30 for m in n["minutes"]),
+    "pph_soak_fast": lambda n: n["less_than_5m"] or any(m < T("pad_min") for m in n["minutes"]),
+    "pph_pads_many": lambda n: n["more_than_5_pads"] or any(p > T("pads_day") for p in n["pads"]),
+    "sugar_low": lambda n: n["sugar_below_70"] or any(s < T("sugar_low") for s in n["sugar"]),
     "sugar_hypo_context": lambda n: (
-        not n["hypothetical_rule_q"]
-        and not n["high_sugar"]
-        and not any(s >= T("sugar_low") for s in n["sugar"])
+        not n["hypothetical_rule_q"] and not n["high_sugar"] and not any(s >= T("sugar_low") for s in n["sugar"])
     ),
 }  # match each comparison to the ESC wording
 
@@ -313,9 +262,7 @@ class DangerResult:
     fired: bool = False
     urgency: str | None = None  # None, "SAME_DAY_MO", or "IMMEDIATE_108"
     hits: list = field(default_factory=list)  # (rule_id, sign, matched words)
-    hit_urgencies: list = field(
-        default_factory=list
-    )  # (rule_id, sign, urgency, matched words)
+    hit_urgencies: list = field(default_factory=list)  # (rule_id, sign, urgency, matched words)
     negated: list = field(default_factory=list)  # (rule_id, word) seen but denied
 
 
@@ -343,9 +290,7 @@ def numbers(raw):
         "rupture_hours": rupture_hours,
         "minutes": [int(x) for x in NUM["minutes"].findall(low)],
         "weeks": [int(x) for x in NUM["weeks"].findall(low)],
-        "pads": [
-            max(int(a), int(b)) if a else int(b) for a, b in NUM["pads"].findall(low)
-        ],
+        "pads": [max(int(a), int(b)) if a else int(b) for a, b in NUM["pads"].findall(low)],
         "muac": [float(x) for x in NUM["muac"].findall(low)],
         "resp": [int(a or b) for a, b in NUM["resp"].findall(low)],
         "child_months": _child_months_list(low),
@@ -452,32 +397,19 @@ def check(question: str) -> DangerResult:
         if ok and r["numeric"] and not str(r["numeric"]).endswith("_or_text"):
             ok = NUMERIC[r["numeric"]](nums)
         elif not ok and r["numeric"] == "nb_breath_or_text":
-            unless_hit = any(
-                re.search(rf"(?<!\w){re.escape(fold(u))}(?!\w)", text)
-                for u in r.get("unless", [])
-            )
+            unless_hit = any(re.search(rf"(?<!\w){re.escape(fold(u))}(?!\w)", text) for u in r.get("unless", []))
             if not unless_hit and NUMERIC["nb_resp_rate"](nums):
                 ok = True
                 matched = [f"{max(nums['resp'])}/min"]
         elif not ok and r["numeric"] == "child_breath_or_text":
-            unless_hit = any(
-                re.search(rf"(?<!\w){re.escape(fold(u))}(?!\w)", text)
-                for u in r.get("unless", [])
-            )
-            if (
-                not unless_hit
-                and _CHILD_BREATH_CTX.search(text)
-                and _child_fast_breathing(nums)
-            ):
+            unless_hit = any(re.search(rf"(?<!\w){re.escape(fold(u))}(?!\w)", text) for u in r.get("unless", []))
+            if not unless_hit and _CHILD_BREATH_CTX.search(text) and _child_fast_breathing(nums):
                 ok = True
                 matched = [f"{max(nums['resp'])}/min"]
         if ok:
             rule_urgency = r["urgency"]
             res.fired = True
-            if (
-                res.urgency is None
-                or URGENCY_ORDER[rule_urgency] > URGENCY_ORDER[res.urgency]
-            ):
+            if res.urgency is None or URGENCY_ORDER[rule_urgency] > URGENCY_ORDER[res.urgency]:
                 res.urgency = rule_urgency
             res.hits.append((r["id"], r["sign"], matched))
             res.hit_urgencies.append((r["id"], r["sign"], rule_urgency, matched))

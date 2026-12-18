@@ -11,7 +11,6 @@ import csv
 import json
 import math
 import subprocess
-import sys
 from pathlib import Path
 from typing import Callable
 
@@ -32,9 +31,7 @@ from scripts.validate_submission import (
     validate_submission_files,
 )
 
-ALLOWED_TRACKED_TOP_LEVEL = frozenset(
-    {".gitignore", "FULL_CODE", "README.md", "submission", "LICENSE"}
-)
+ALLOWED_TRACKED_TOP_LEVEL = frozenset({".gitignore", "FULL_CODE", "README.md", "submission", "LICENSE"})
 IGNORED_WORKING_TOP_LEVEL = frozenset(
     {
         ".env",
@@ -95,17 +92,13 @@ def _check_top_level_layout(root: Path) -> tuple[str, str]:
                 f"Unexpected tracked top-level entries: {', '.join(unexpected)}",
             )
     entries = {p.name for p in root.iterdir()}
-    untracked_unexpected = sorted(
-        entries - ALLOWED_TRACKED_TOP_LEVEL - IGNORED_WORKING_TOP_LEVEL
-    )
+    untracked_unexpected = sorted(entries - ALLOWED_TRACKED_TOP_LEVEL - IGNORED_WORKING_TOP_LEVEL)
     if untracked_unexpected:
         return (
             "FAIL",
             f"Unexpected top-level entries on disk: {', '.join(untracked_unexpected)}",
         )
-    missing_req = sorted(
-        {"README.md", "FULL_CODE", "submission", ".gitignore"} - entries
-    )
+    missing_req = sorted({"README.md", "FULL_CODE", "submission", ".gitignore"} - entries)
     if missing_req:
         return "FAIL", f"Missing required top-level entries: {', '.join(missing_req)}"
     return (
@@ -156,16 +149,12 @@ def _check_gitignore(root: Path) -> tuple[str, str]:
     )
 
 
-def _check_answers_jsonl(
-    submission_dir: Path, data_dir: Path, sections_path: Path
-) -> tuple[str, str]:
+def _check_answers_jsonl(submission_dir: Path, data_dir: Path, sections_path: Path) -> tuple[str, str]:
     ans_path = submission_dir / "H5_answers.jsonl"
     if not ans_path.is_file():
         return "FAIL", f"Missing {ans_path}"
     try:
-        lines = [
-            ln for ln in ans_path.read_text(encoding="utf-8").splitlines() if ln.strip()
-        ]
+        lines = [ln for ln in ans_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
     except UnicodeDecodeError as exc:
         return "FAIL", f"H5_answers.jsonl is not valid UTF-8: {exc}"
     if len(lines) != 200:
@@ -173,9 +162,7 @@ def _check_answers_jsonl(
 
     known_sections: set[str] = set()
     if sections_path.is_file():
-        known_sections = {
-            s["id"] for s in json.loads(sections_path.read_text(encoding="utf-8"))
-        }
+        known_sections = {s["id"] for s in json.loads(sections_path.read_text(encoding="utf-8"))}
 
     seen_ids: set[str] = set()
     for idx, line in enumerate(lines, start=1):
@@ -314,10 +301,7 @@ def run_checks(
     sections_path: Path = INDEX / "sections.json",
 ) -> list[tuple[str, str, str]]:
     """Run all H5 package checks and return [(name, status, detail), ...]."""
-    assert (
-        EVALUATE_PATH.name == "evaluate.py"
-        and SAMPLE_SUBMISSION_DIR.name == "sample_submission"
-    )
+    assert EVALUATE_PATH.name == "evaluate.py" and SAMPLE_SUBMISSION_DIR.name == "sample_submission"
     checks: list[tuple[str, Callable[[], tuple[str, str]]]] = [
         ("top_level_layout", lambda: _check_top_level_layout(root)),
         ("pack_and_docs", lambda: _check_pack_and_docs(full_code_dir, pack_dir)),
@@ -334,9 +318,7 @@ def run_checks(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(
-        description="Verify H5 repository layout and submission files."
-    )
+    ap = argparse.ArgumentParser(description="Verify H5 repository layout and submission files.")
     ap.parse_args()
     results = run_checks()
     failed = False
