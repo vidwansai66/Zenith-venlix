@@ -5,6 +5,7 @@ import { useOperationalDate } from '../../hooks/useOperationalDate';
 import { t } from '../../i18n/strings';
 import { formatCalendarDate } from '../../utils/formatDate';
 import { Card, ListRow, SectionHeader, StatusChip, ThemeToggle } from '../../components/common';
+import { SupervisorQuizSummaryCard } from '../../features/quiz/SupervisorQuizSummaryCard';
 
 export const MorePage: React.FC = () => {
   const { summary: syncSummary } = useSyncStatus();
@@ -74,6 +75,8 @@ export const MorePage: React.FC = () => {
           <ThemeToggle />
         </div>
       </Card>
+
+      <SupervisorQuizSummaryCard today={operationalDate} />
 
       <Card padding={14} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-heading)' }}>

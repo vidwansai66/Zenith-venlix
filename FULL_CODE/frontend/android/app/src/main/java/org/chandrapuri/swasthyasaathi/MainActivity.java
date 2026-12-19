@@ -64,6 +64,7 @@ public class MainActivity extends BridgeActivity {
         });
 
         registerPlugin(OfflineVoicePlugin.class);
+        registerPlugin(ReadAloudPlugin.class);
         registerPlugin(SwasthyaAiPlugin.class);
         registerPlugin(OfflineOcrPlugin.class);
         registerPlugin(EmergencyCallPlugin.class);

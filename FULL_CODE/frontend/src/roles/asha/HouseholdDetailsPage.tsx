@@ -45,6 +45,7 @@ import { DocumentsSection } from './household/DocumentsSection';
 import { LocationSection } from './household/LocationSection';
 import { TasksSection } from './household/TasksSection';
 import { NotesSection } from './household/NotesSection';
+import { PreVisitBriefSheet } from '../../features/previsit/PreVisitBriefSheet';
 
 type HouseholdSegment = 'members' | 'due' | 'timeline' | 'documents' | 'location' | 'tasks';
 
@@ -215,6 +216,12 @@ export const HouseholdDetailsPage: React.FC = () => {
 
   const [activeSegment, setActiveSegment] = useState<HouseholdSegment>('members');
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
+  const [briefMemberId, setBriefMemberId] = useState<string | null>(null);
+  const {
+    data: briefMemberDetail,
+    loading: briefMemberLoading,
+    error: briefMemberError,
+  } = useMemberDetail(briefMemberId);
   const {
     events: memberTimeline,
     loading: memTimelineLoading,
@@ -452,6 +459,7 @@ export const HouseholdDetailsPage: React.FC = () => {
                 setMemberNoteFeedback(null);
                 setSelectedMemberId(memberId);
               }}
+              onOpenBrief={(memberId) => setBriefMemberId(memberId)}
             />
           )}
 
@@ -668,6 +676,38 @@ export const HouseholdDetailsPage: React.FC = () => {
           </div>
         )}
       </BottomSheet>
+
+      <PreVisitBriefSheet
+        open={Boolean(briefMemberId)}
+        onClose={() => setBriefMemberId(null)}
+        member={
+          briefMemberDetail?.member ??
+          (() => {
+            const summary = data?.members.find((m) => m.member_id === briefMemberId);
+            if (!summary || !data) return null;
+            return {
+              member_id: summary.member_id,
+              name: summary.name,
+              relation: summary.relation,
+              sex: summary.sex,
+              dob: summary.dob,
+              pregnant: summary.pregnant,
+              ncd_condition: summary.ncd_condition,
+              household_id: data.household.household_id,
+              house_no: data.household.house_no,
+              village: data.household.village,
+              asha_id: data.household.asha_id,
+            };
+          })()
+        }
+        visitItems={
+          briefMemberDetail?.due_items ??
+          (data?.due_items ?? []).filter((d) => d.member_id === briefMemberId)
+        }
+        today={data?.reference_date || operationalDate}
+        loadingMember={briefMemberLoading}
+        memberLoadError={briefMemberError}
+      />
     </div>
   );
 };

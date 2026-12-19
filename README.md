@@ -26,6 +26,7 @@
 - [22. MedShield V2 Field Operations & Release Readiness](#22-medshield-v2-field-operations--release-readiness)
 - [23. AI Usage, Pre-Built Code, Licences & Originality Declaration (Rule 12)](#23-ai-usage-pre-built-code-licences--originality-declaration-rule-12)
 - [How this repository follows the Participant Coding Guidelines](#how-this-repository-follows-the-participant-coding-guidelines)
+- [Field features added after submission (19 Dec)](#field-features-added-after-submission-19-dec)
 
 ## Quick start (5 minutes)
 
@@ -668,3 +669,15 @@ All MedShield / Swasthya Saathi application code, deterministic danger-sign rule
 | **Rule 2 — Organised for change** | Clear separation of layers: `FULL_CODE/ai/` (safety & RAG), `FULL_CODE/data_engine/` (VIS cleaning & scheduling), `FULL_CODE/api/` (FastAPI services + extracted SQLite schema in `FULL_CODE/api/sync_schema.sql`), `FULL_CODE/gateway/`, `FULL_CODE/frontend/`, `FULL_CODE/pack/`, `FULL_CODE/scripts/`, `FULL_CODE/tests/`, and indexed `FULL_CODE/docs/README.md` (`docs/reports/`, `docs/ai_usage/`). |
 | **Rules 3–4 — Secrets, user data & input/CORS hardening** | `.gitignore` blocks `.env`, `data/`, `models/`, `*.sqlite*`, and weights; [FULL_CODE/.env.example](FULL_CODE/.env.example) provides empty/dummy defaults only (`MEDSHIELD_HOSPITAL_PHONE` defaults empty); `ALLOWED_ORIGINS` enforces explicit non-wildcard CORS allow-lists in `api/main.py` and `api/data_app.py`; `AskIn` validates `question` (2–1000 chars) and `member_id` (<= 64 chars); parameterized `?` SQLite queries in `api/sync_store.py`; `FORBIDDEN_CREDENTIAL_KEYS` payload rejection tested in `FULL_CODE/tests/test_security_inputs.py`. |
 | **Rule 12 — Documentation & originality** | Complete setup, Quick start, architecture, dev/test metrics, footprint tables, [FULL_CODE/docs/README.md](FULL_CODE/docs/README.md), and Section 23 AI coding assistants, model/library licences table, preserved starter pack in `FULL_CODE/pack/`, and originality declaration. |
+
+---
+
+## Field features added after submission (19 Dec)
+
+Added on branch `feat/previsit-brief-and-quiz` without modifying submitted evaluation artifacts (`submission/`, `FULL_CODE/pack/`, `ai/`, `api/`):
+
+- **Pre-visit brief (`FULL_CODE/frontend/src/features/previsit/`):** Deterministic offline pre-visit checklist sheet opened via **Brief** on visit rows and household members (`Why today` via `buildVisitExplanation`, verbatim protocol checklists from `FULL_CODE/index/sections.json` via `fieldContent.json`, cohort-specific danger signs, last recorded readings paired with verbatim protocol thresholds, `Fix in record` data-quality flags, and clickable leaf section IDs).
+- **Two-minute daily quiz & supervisor summary (`FULL_CODE/frontend/src/features/quiz/`):** Deterministic 5-question/day spaced-repetition quiz (Leitner boxes 1–3, topic preference matched to today's visit list, phone-local progress without patient identifiers, 7-day accuracy & 3 weakest topics summary on the `More` screen) supporting `en`, `hi`, `hinglish`, `te`, and `tenglish` with one-tap `"Show original (English protocol)"`.
+- **Offline Read Aloud (`ReadAloudPlugin.java`, `FULL_CODE/frontend/src/services/readAloud.ts`):** Native Android `TextToSpeech` + web `speechSynthesis` fallback (`en-IN`, `hi-IN`, `te-IN`, and `en-IN` for Roman scripts) with explicit `"Voice not installed for <language> – showing text"` fallback.
+- **Draft & translation status:** Both features carry **`Protocol excerpts – draft, pending clinician review`**; non-English quiz items carry **`AI-assisted translation – pending native-speaker and clinician review`** (`quiz_translations.csv` status `ai_assisted_pending_review`).
+- **APK build caveat:** `npm run build` and `npx cap sync android` completed; `.\gradlew.bat assembleDebug --no-daemon` could not run on this build machine because Android SDK (`ANDROID_HOME`) is not installed locally.

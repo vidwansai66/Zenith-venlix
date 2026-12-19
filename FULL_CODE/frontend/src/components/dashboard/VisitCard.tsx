@@ -3,6 +3,7 @@ import {
   Calendar,
   ChevronDown,
   ChevronUp,
+  FileText,
   Home,
   MapPin,
   SlidersHorizontal,
@@ -23,12 +24,14 @@ interface VisitCardProps {
   visit: VisitItemOut;
   onSelect: (visit: VisitItemOut) => void;
   onOpenHousehold?: (householdId: string) => void;
+  onOpenBrief?: (visit: VisitItemOut) => void;
 }
 
 export const VisitCard: React.FC<VisitCardProps> = ({
   visit,
   onSelect,
   onOpenHousehold,
+  onOpenBrief,
 }) => {
   const [expanded, setExpanded] = useState(false);
   const detailsId = useId();
@@ -188,6 +191,18 @@ export const VisitCard: React.FC<VisitCardProps> = ({
               leftIcon={<Home size={15} />}
             >
               Household
+            </Button>
+          )}
+
+          {onOpenBrief && (
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              onClick={() => onOpenBrief(visit)}
+              leftIcon={<FileText size={15} />}
+            >
+              {t('brief.button')}
             </Button>
           )}
         </div>

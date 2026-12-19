@@ -1,10 +1,13 @@
 import React from 'react';
+import { FileText } from 'lucide-react';
+import { t } from '../../../i18n/strings';
 import { HouseholdMemberSummaryOut } from '../../../types/domain';
-import { Card, EmptyState, ListRow, StatusChip } from '../../../components/common';
+import { Button, Card, EmptyState, ListRow, StatusChip } from '../../../components/common';
 
 interface MembersSectionProps {
   members: HouseholdMemberSummaryOut[];
   onSelectMember: (memberId: string) => void;
+  onOpenBrief?: (memberId: string) => void;
 }
 
 function getInitials(name: string): string {
@@ -17,6 +20,7 @@ function getInitials(name: string): string {
 export const MembersSection: React.FC<MembersSectionProps> = ({
   members,
   onSelectMember,
+  onOpenBrief,
 }) => {
   if (members.length === 0) {
     return (
@@ -41,11 +45,27 @@ export const MembersSection: React.FC<MembersSectionProps> = ({
             title={m.name}
             subtitle={metaParts.filter(Boolean).join(' · ')}
             trailing={
-              m.due_items_count > 0 ? (
-                <StatusChip variant={m.highest_priority === 1 ? 'danger' : 'warn'}>
-                  {m.due_items_count} due
-                </StatusChip>
-              ) : undefined
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                {m.due_items_count > 0 && (
+                  <StatusChip variant={m.highest_priority === 1 ? 'danger' : 'warn'}>
+                    {m.due_items_count} due
+                  </StatusChip>
+                )}
+                {onOpenBrief && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    leftIcon={<FileText size={14} />}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOpenBrief(m.member_id);
+                    }}
+                  >
+                    {t('brief.button')}
+                  </Button>
+                )}
+              </div>
             }
             showChevron
             divider={idx < members.length - 1}

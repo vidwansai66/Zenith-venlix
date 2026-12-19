@@ -11,6 +11,7 @@ import { VisitItemOut, VisitPriority, VisitStatus } from '../../types/domain';
 import { t } from '../../i18n/strings';
 import { formatCalendarDate, formatDay, formatTime } from '../../utils/formatDate';
 import { buildWhyVisitSentence, formatVisitName } from '../../utils/visitNames';
+import { DailyQuizOverviewCard } from '../../features/quiz/DailyQuizOverviewCard';
 import {
   Banner,
   BottomSheet,
@@ -259,6 +260,9 @@ export const OverviewPage: React.FC = () => {
           </div>
         </Card>
       )}
+
+      {/* Daily 2-minute Protocol Quiz Card */}
+      <DailyQuizOverviewCard today={statsSource?.reference_date || operationalDate} />
 
       {/* Sticky Search + Filter Chips + To do / Done Tabs */}
       <div ref={listAnchorRef} className="ss-sticky-filter-bar">

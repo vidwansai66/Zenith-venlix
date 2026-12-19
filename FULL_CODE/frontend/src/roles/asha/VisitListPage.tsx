@@ -9,6 +9,8 @@ import { dataService } from '../../services/data/dataService';
 import { VisitItemOut, VisitPriority, VisitStatus } from '../../types/domain';
 import { t } from '../../i18n/strings';
 import { formatCalendarDate, formatDay, formatTime } from '../../utils/formatDate';
+import { useMemberDetail } from '../../hooks/useHouseholds';
+import { PreVisitBriefSheet } from '../../features/previsit/PreVisitBriefSheet';
 import {
   Button,
   Card,
@@ -37,6 +39,8 @@ export const VisitListPage: React.FC = () => {
   const [villageFilter, setVillageFilter] = useState<string | undefined>(undefined);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedVisit, setSelectedVisit] = useState<VisitItemOut | null>(null);
+  const [briefMemberId, setBriefMemberId] = useState<string | null>(null);
+  const [briefFallbackVisit, setBriefFallbackVisit] = useState<VisitItemOut | null>(null);
   const [completionNotes, setCompletionNotes] = useState('');
   const [completing, setCompleting] = useState(false);
   const [completionFeedback, setCompletionFeedback] = useState<{
@@ -49,6 +53,19 @@ export const VisitListPage: React.FC = () => {
     status: statusFilter,
     village: villageFilter,
   });
+  const {
+    data: briefMemberDetail,
+    loading: briefMemberLoading,
+    error: briefMemberError,
+  } = useMemberDetail(briefMemberId);
+
+  const briefVisitItems = useMemo(() => {
+    if (!briefMemberId) return [];
+    const fromList = (data?.items ?? []).filter((v) => v.member_id === briefMemberId);
+    if (fromList.length > 0) return fromList;
+    if (briefMemberDetail?.due_items?.length) return briefMemberDetail.due_items;
+    return briefFallbackVisit ? [briefFallbackVisit] : [];
+  }, [briefMemberId, data?.items, briefMemberDetail?.due_items, briefFallbackVisit]);
 
   const filteredItems = useMemo(() => {
     const items =
@@ -260,10 +277,39 @@ export const VisitListPage: React.FC = () => {
                 setSelectedVisit(v);
               }}
               onOpenHousehold={(hhId) => navigate(`/asha/households/${hhId}`)}
+              onOpenBrief={(v) => {
+                setBriefFallbackVisit(v);
+                setBriefMemberId(v.member_id);
+              }}
             />
           ))}
         </div>
       )}
+
+      <PreVisitBriefSheet
+        open={Boolean(briefMemberId)}
+        onClose={() => {
+          setBriefMemberId(null);
+          setBriefFallbackVisit(null);
+        }}
+        member={
+          briefMemberDetail?.member ??
+          (briefFallbackVisit
+            ? {
+                member_id: briefFallbackVisit.member_id,
+                name: briefFallbackVisit.member_name,
+                household_id: briefFallbackVisit.household_id,
+                house_no: briefFallbackVisit.house_no,
+                village: briefFallbackVisit.village,
+                asha_id: briefFallbackVisit.asha_id,
+              }
+            : null)
+        }
+        visitItems={briefVisitItems}
+        today={data?.reference_date || operationalDate}
+        loadingMember={briefMemberLoading}
+        memberLoadError={briefMemberError}
+      />
 
       {/* Visit Detail Modal */}
       <Modal
